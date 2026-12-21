@@ -1,0 +1,39 @@
+# Orchestration
+
+Source : passation du 21/12/2026. Communiquer en français, sans tiret cadratin,
+références juridiques en toutes lettres.
+
+## Rituel d'ensemble
+
+| Lot | Parallélisable | Modèle | Isolation |
+|---|---|---|---|
+| L0 Vérifications préalables | Oui, 4 sondes indépendantes | Haiku (lecture de doc, appels de test) | Aucune écriture |
+| L1 Socle serveur | Non (fonde la suite) | Sonnet | Branche `feat/socle` |
+| L2 Outils | Oui, un sous-agent par outil après L1 | Sonnet | Un worktree par outil |
+| L3 Garde-fous transverses | Après L2 | Sonnet | Branche `feat/garde-fous` |
+| L4 Tests et CI | En parallèle de L3 | Sonnet | Worktree dédié |
+| L5 Déploiement | Non | Sonnet, validation Jo | Aucune |
+| L6 Intégration plugin et skills | Non, dépend de L5 | Opus pour l'ADR et les consignes, Sonnet pour la mécanique | Un worktree par dépôt |
+| Relecture finale | Non | Opus, agent neuf | Lecture seule |
+
+Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
+
+## Journal
+
+### L0, 21/12/2026
+
+- Parallélisation : les sondes geo, entreprises et Melodi ne se lisent pas entre elles,
+  lancées ensemble. La sonde `decp-mcp` (21 Ko) est faite par la session principale.
+- Modèle : Haiku pour les trois sondes API, avec preuves brutes exigées.
+- Isolation : chaque sonde écrit un seul fichier dans le dossier temporaire de session.
+- Écart : la session principale tourne sur Sonnet, la relecture de L0 est confiée à un
+  agent Opus.
+- Retour des sondes : la sonde entreprises avait observé une date de fermeture nulle et
+  n'avait pas testé la diffusion partielle, la sonde geo déduisait le millésime. Points
+  recontrôlés par la session principale, qui a trouvé la coexistence des millésimes 2023
+  et 2025.
+- Livrable : `docs/adr/0001-sources.md`. Rien n'est commité ni poussé.
+- Relecture Opus : deux points bloquants (géographie et millésime, population totale)
+  et six corrections, intégrés après contrôle de l'article R. 2151-2 du code général des
+  collectivités territoriales sur Légifrance.
+- L0 terminé côté vérifications. L1 attend les arbitrages de Jo.
