@@ -62,4 +62,7 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
 - Corrections écrites par la session principale, en séquentiel (fichiers partagés).
 - Relecture Opus par un agent neuf sur `main..fix/relecture` : rien de bloquant ; trois
   points à corriger (pire cas mémoire sous-estimé, réserve sur le décret absente de la
-  réponse, bloc `source` ne citant qu'une origine) et des mineurs, traités.
+  réponse, bloc `source` ne citant qu'une origine), corrigés, ainsi que deux mineurs.
+  Restent tels quels, documentés : jeton gardé pendant les reprises, plafond global non
+  éprouvé avec de vrais fils d'exécution par les tests, communes de Saint-Barthélemy,
+  Saint-Martin et Saint-Pierre-et-Miquelon rendues « recalculée, non authentifiée ».

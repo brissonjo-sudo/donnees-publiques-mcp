@@ -40,8 +40,8 @@ Une réponse décodée pèse environ 9 fois sa taille (27,5 Mo de JSON, pic à 2
 du 21/12/2026). Pire cas estimé, à ces plafonds : 2 gros fichiers et 6 appels ordinaires,
 soit environ 350 Mo, hors interpréteur et cache. C'est une estimation, non éprouvée.
 
-Mesure faite, avant l'abaissement des plafonds : conteneur limité à 512 Mo, cinq appels
-réels simultanés dont trois listes de modalités, pic à 144 Mo, pas d'arrêt pour mémoire.
+Mesure faite avec ces plafonds : conteneur limité à 512 Mo, cinq appels réels simultanés
+dont trois listes de modalités, pic à 212 Mo, pas d'arrêt pour mémoire.
 La mémoire réellement offerte par Render reste à vérifier au lot L5.
 
 Un appel garde son jeton pendant les attentes et les reprises : huit appels lents suffisent

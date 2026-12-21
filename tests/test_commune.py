@@ -39,7 +39,7 @@ class Commune(Base):
         r = self.lire(commune(code="93070"))
         vigueur, avenir = r["donnees"]["populations"]
         self.assertEqual((vigueur["origine"], vigueur["authentification"]),
-                         ("fichier_2023", "décret n° 2025-1362, valeurs non comparées"))
+                         ("fichier_2023", "décret n° 2025-1362 du 26 décembre 2025, valeurs non comparées"))
         self.assertEqual((avenir["origine"], avenir["authentification"]),
                          ("melodi_reference", None))
         self.assertIn("donnees_communes.csv", r["source"]["url"])

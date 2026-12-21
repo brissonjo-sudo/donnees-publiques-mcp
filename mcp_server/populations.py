@@ -25,7 +25,7 @@ MILLESIMES: dict[str, dict] = {
     "2023": {
         "vigueur": date(2026, 1, 1),
         "geographie": "2025-01-01",
-        "authentification": "décret n° 2025-1362, valeurs non comparées",
+        "authentification": "décret n° 2025-1362 du 26 décembre 2025, valeurs non comparées",
         "fichier": "populations_2023.csv",
     },
     "2025": {
