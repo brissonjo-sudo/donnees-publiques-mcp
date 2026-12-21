@@ -54,11 +54,12 @@ class GardeFous(Base):
             transport._decompresser(gzip.compress(b"0" * 100_000), "h", 1000)
 
     def test_appel_ordinaire_plafonne_plus_bas_que_gros(self):
-        self.routes = {"search?": {"results": ["x" * 200]}}
+        liste = "https://geo.api.gouv.fr/departements"
+        self.routes = {"departements": ["x" * 200]}
         with mock.patch.object(transport, "TAILLE_AMONT_MAX", 100):
             with self.assertRaisesRegex(transport.ErreurSource, "volumineuse"):
-                transport.get_json(URL)
-            self.assertTrue(transport.get_json(URL, gros=True))
+                transport.get_json(liste)
+            self.assertTrue(transport.get_json(liste, gros=True))
 
     def test_plafond_global_puis_liberation_apres_erreur(self):
         self.routes = {"search?": refus(400)}

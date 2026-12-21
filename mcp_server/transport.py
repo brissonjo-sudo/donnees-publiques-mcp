@@ -37,10 +37,11 @@ TENTATIVES_MAX = 3
 BUDGET_REPRISE_S = 8.0
 RECUL_S = 0.5
 STATUTS_REJOUES = frozenset({429, 500, 502, 503, 504})
-#: Plafonds d'une réponse amont. Appels ordinaires : le plus gros mesuré pèse 500 Ko. Gros
-#: fichiers : la liste des modalités d'un jeu Melodi pèse environ 13 Mo.
-TAILLE_AMONT_MAX = 4 * 1024 * 1024
-TAILLE_GROS_MAX = 40 * 1024 * 1024
+#: Plafonds d'une réponse amont, décompressée. Décodée, elle pèse environ 9 fois plus.
+#: Appels ordinaires : le plus gros mesuré pèse 500 Ko. Gros fichiers, par hôte : liste
+#: des communes 3 Mo, listes de modalités Melodi jusqu'à 13 Mo.
+TAILLE_AMONT_MAX = 2 * 1024 * 1024
+TAILLE_GROS_MAX = {"geo.api.gouv.fr": 8 * 1024 * 1024, "api.insee.fr": 20 * 1024 * 1024}
 #: Un refus 400 ne sert qu'à citer sa première phrase.
 TAILLE_REFUS_MAX = 64 * 1024
 
@@ -184,7 +185,7 @@ def get_json(
             if not verrou.acquire(timeout=ATTENTE_GROS_S):
                 raise ErreurSource(OCCUPE)
             try:
-                entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire, TAILLE_GROS_MAX)
+                entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire, TAILLE_GROS_MAX.get(hote, TAILLE_AMONT_MAX))
             finally:
                 verrou.release()
         else:

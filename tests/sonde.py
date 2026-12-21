@@ -15,6 +15,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from mcp_server.catalog import TOOL_NAMES
 from mcp_server.contrat import TAILLE_MAX
+from mcp_server.outils.commune import ALERTE_DGF
 
 #: Personnes morales publiques et stables : Saint-Ouen-sur-Seine.
 CONTROLES = (
@@ -42,6 +43,10 @@ def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
             ("SIREN inattendu", donnees.get("siren") == "219300704"),
             ("population municipale absente", _nombre(premiere.get("municipale"))),
             ("millésime absent", bool(reponse.get("millesime"))),
+            ("statut ou origine de la population absent",
+             bool(premiere.get("statut")) and bool(premiere.get("origine"))),
+            ("authentification non renseignée", "authentification" in premiere),
+            ("alerte sur la population DGF absente", ALERTE_DGF in (reponse.get("alertes") or [])),
         ) if not correct]
     if outil == "entreprise":
         return [motif for motif, correct in (

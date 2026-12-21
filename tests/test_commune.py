@@ -39,10 +39,11 @@ class Commune(Base):
         r = self.lire(commune(code="93070"))
         vigueur, avenir = r["donnees"]["populations"]
         self.assertEqual((vigueur["origine"], vigueur["authentification"]),
-                         ("fichier_2023", "décret n° 2025-1362"))
+                         ("fichier_2023", "décret n° 2025-1362, valeurs non comparées"))
         self.assertEqual((avenir["origine"], avenir["authentification"]),
                          ("melodi_reference", None))
         self.assertIn("donnees_communes.csv", r["source"]["url"])
+        self.assertIn("Copie datagouv ; API Melodi", r["source"]["service"])
 
     def test_extrait_tronque_sans_millesime(self):
         tronque = fixture("melodi_ref_93070")

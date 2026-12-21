@@ -56,3 +56,10 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
 - Image Docker construite et essayée le 21/12/2026 : conteneur sain, utilisateur non
   privilégié, sonde des trois outils correcte, 49 tests verts dans l'image (Python 3.15,
   sans réseau). L'intégration continue est passée de Python 3.12 à 3.15, la version de l'image.
+
+### Commentaires de PR, 21/12/2026 (plan approuvé)
+
+- Corrections écrites par la session principale, en séquentiel (fichiers partagés).
+- Relecture Opus par un agent neuf sur `main..fix/relecture` : rien de bloquant ; trois
+  points à corriger (pire cas mémoire sous-estimé, réserve sur le décret absente de la
+  réponse, bloc `source` ne citant qu'une origine) et des mineurs, traités.

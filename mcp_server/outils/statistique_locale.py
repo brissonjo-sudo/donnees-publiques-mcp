@@ -114,14 +114,16 @@ def _alertes_population(jeu: str, geo: str, millesime: str | None) -> list[str]:
     alertes = []
     connu = populations.MILLESIMES.get(millesime or "")
     jour = contrat.maintenant().date()
-    if jeu != melodi.JEU_REFERENCE:
+    if millesime is None:
+        pass  # extrait tronqué ou sans période : ne rien dire d'un millésime non établi
+    elif jeu != melodi.JEU_REFERENCE:
         alertes.append("Série recalculée en géographie récente : chiffres non authentifiés.")
     elif connu and connu["vigueur"] <= jour and not connu["authentification"]:
         alertes.append(commune.alerte_decret(millesime))
     if jeu == melodi.JEU_REFERENCE and connu and connu["vigueur"] > jour:
         alertes.append(f"Le millésime {millesime} n'entre en vigueur qu'au "
                        f"{commune._date_fr(connu['vigueur'])}.")
-    elif millesime != populations.millesime_en_vigueur(jour):
+    elif millesime is not None and millesime != populations.millesime_en_vigueur(jour):
         alertes.append(f"Millésime {millesime} : ce n'est pas forcément celui en vigueur.")
     if geo.startswith(("COM-", "ARM-")):
         alertes.append("Pour la population en vigueur d'une commune, utiliser l'outil commune.")
@@ -183,16 +185,15 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
                 "libelles": libelles, "observations": garde}
 
     periodes = [o["dimensions"]["TIME_PERIOD"] for o in observations if "TIME_PERIOD" in o["dimensions"]]
-    millesime = max(periodes) if periodes else None
+    # La période la plus récente d'un extrait tronqué n'est pas forcément celle du jeu.
+    millesime = max(periodes) if periodes and not incomplet else None
     variables = [c for c in cles if c not in fixes]
     alertes = _alertes_population(jeu, geo, millesime)
-    if millesime is None:
-        alertes.append("La source ne donne pas de millésime.")
     if incomplet:
-        # La période la plus récente de l'extrait n'est pas forcément celle du jeu.
-        millesime = None
         alertes.append(f"Résultat tronqué par la source à {len(observations)} observations : "
                        "total et millésime inconnus, ajouter des filtres.")
+    elif millesime is None:
+        alertes.append("La source ne donne pas de millésime.")
     geographie = observations[0]["dimensions"].get("GEO", "")
     if geographie[:4].isdigit():
         alertes.append(f"Périmètres géographiques au 1er janvier {geographie[:4]}.")

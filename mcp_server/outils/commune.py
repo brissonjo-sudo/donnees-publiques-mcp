@@ -38,11 +38,13 @@ URL_FICHIER = ("https://github.com/datagouv/decoupage-administratif/blob/f50febe
                "sources/donnees_communes.csv")
 
 
-def _source(code: str, origine: str) -> dict[str, str]:
-    """Source de la première population rendue : elle change avec l'origine de la valeur."""
-    service = "API Melodi ; API Découpage administratif"
+def _source(code: str, origines: list[str]) -> dict[str, str]:
+    """Le service cite toutes les origines ; l'adresse suit la première population."""
+    origine = origines[0]
+    noms = ["Copie datagouv" if o.startswith("fichier_") else "API Melodi" for o in origines]
+    service = " ; ".join([*dict.fromkeys(noms), "API Découpage administratif"])
     if origine.startswith("fichier_"):
-        service, url = "Copie datagouv ; API Découpage administratif", URL_FICHIER
+        url = URL_FICHIER
     else:
         jeu = melodi.JEU_HISTORIQUE if origine == "melodi_historique" else melodi.JEU_REFERENCE
         url = f"{melodi.BASE}/data/{jeu}?GEO={_geo_melodi(code)}"
@@ -126,7 +128,8 @@ def calculer_populations(
         else:
             municipale = melodi.population_historique(_geo_melodi(code), vigueur)
             if municipale is not None:
-                # Un fichier authentifié existe et la commune n'y est pas : créée depuis.
+                # Un fichier existe et la commune n'y est pas : créée depuis, ou territoire
+                # absent du fichier (Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon).
                 if populations.MILLESIMES[vigueur]["fichier"]:
                     statut, inconnu = "recalculée, non authentifiée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
@@ -202,7 +205,7 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
     postaux = fiche.get("codesPostaux") or []
     provenance = entrees[0]["origine"]
     origine = (_source_geo(geo.url_commune(code)) if provenance == "api_decoupage"
-               else _source(code, provenance))
+               else _source(code, [e["origine"] for e in entrees]))
     if code in populations.CODES_ARRONDISSEMENTS:
         alertes.append("Arrondissement municipal, pas une commune.")
     donnees = {

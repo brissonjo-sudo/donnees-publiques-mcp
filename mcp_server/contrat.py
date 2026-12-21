@@ -92,7 +92,9 @@ def reponse(
     # Plus rien ne tient : enveloppe minimale, de longueur fixe ou presque.
     enveloppe["source"] = {**enveloppe["source"], **_couper(enveloppe["source"], 100)}
     enveloppe["millesime"] = _couper(millesime, 25)
-    enveloppe["alertes"] = [TROP_LONGUE] + (["Pas de millésime."] if millesime is None else [])
+    enveloppe["alertes"] = ([TROP_LONGUE]
+                            + (["Personne physique : cadrer avec dpo-ct."] if personne_physique else [])
+                            + (["Pas de millésime."] if millesime is None else []))
     return _serialiser(enveloppe)
 
 
