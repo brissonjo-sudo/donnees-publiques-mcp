@@ -1,0 +1,179 @@
+"""Outil `commune` : identité (découpage administratif) et populations datées (Insee)."""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from typing import Any
+
+from mcp_server import contrat, populations
+from mcp_server.sources import geo, melodi
+
+CODE = re.compile(r"^(\d{5}|2[AB]\d{3})$")
+DEPARTEMENT = re.compile(r"^(\d{2,3}|2[AB])$")
+CANDIDATS_MAX = 10
+POSTAUX_MAX = 5
+
+# Phrase imposée par la passation, à ne pas reformuler.
+ALERTE_DGF = (
+    "Population municipale Insee. La population DGF, utilisée pour les dotations, est "
+    "publiée par la DGCL et diffère : ne pas les confondre."
+)
+ALERTE_TOTALE = (
+    "Le code général des collectivités territoriales retient en principe la population "
+    "totale (article R. 2151-2, exceptions) : vérifier par recherche-juridique."
+)
+
+
+MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+        "octobre", "novembre", "décembre")
+
+
+def _date_fr(jour: date) -> str:
+    return f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]} {jour.year}"
+
+
+def _source(code: str) -> dict[str, str]:
+    return contrat.source(
+        "Insee ; Etalab et DINUM (découpage)",
+        "API Melodi ; API Découpage administratif",
+        f"{melodi.BASE}/data/{melodi.JEU_REFERENCE}?GEO={_geo_melodi(code)}",
+    )
+
+
+def _source_geo(url: str) -> dict[str, str]:
+    return contrat.source("Etalab et DINUM, données Insee", "API Découpage administratif", url)
+
+
+def _geo_melodi(code: str) -> str:
+    return f"{'ARM' if code in populations.CODES_ARRONDISSEMENTS else 'COM'}-{code}"
+
+
+def _entree(statut: str, millesime: str, municipale: int | None, totale: int | None) -> dict[str, Any]:
+    connu = populations.MILLESIMES.get(millesime)
+    return {
+        "statut": statut,
+        "millesime": millesime,
+        "municipale": municipale,
+        "totale": totale,
+        "vigueur": connu["vigueur"].isoformat() if connu else None,
+    }
+
+
+def calculer_populations(
+    code: str, jour: date, population_geo: int | None
+) -> tuple[list[dict], str | None, list[str]]:
+    """(entrées, millésime en vigueur, alertes). Melodi fait foi sur le dernier publié."""
+    publie = melodi.population_reference(_geo_melodi(code))
+    if publie is None:
+        entree = {"statut": "millésime inconnu", "millesime": None, "municipale": population_geo,
+                  "totale": None, "vigueur": None}
+        return [entree], None, [
+            "Territoire non couvert par Melodi (Mayotte, autres collectivités d'outre-mer ou "
+            "commune récente) : population sans millésime, à ne pas citer comme officielle."
+        ]
+
+    millesime_publie = publie["millesime"]
+    vigueur = populations.millesime_en_vigueur(jour)
+    alertes: list[str] = []
+    entrees: list[dict] = []
+    inconnu = millesime_publie not in populations.MILLESIMES
+
+    if millesime_publie == vigueur:
+        entrees.append(_entree("en vigueur", millesime_publie, publie["municipale"], publie["totale"]))
+        return entrees, vigueur, alertes
+
+    # Le dernier publié n'est pas celui en vigueur : retrouver ce dernier.
+    if vigueur:
+        statut = "à confirmer" if inconnu else "en vigueur"
+        valeurs = populations.du_fichier(vigueur, code)
+        if valeurs:
+            entrees.append(_entree(statut, vigueur, *valeurs))
+        else:
+            municipale = melodi.population_historique(_geo_melodi(code), vigueur)
+            if municipale is not None:
+                entrees.append(_entree(statut, vigueur, municipale, None))
+                alertes.append(f"Population totale {vigueur} non disponible ; municipale recalculée "
+                               "par l'Insee en géographie récente.")
+            else:
+                alertes.append(f"Population {vigueur} introuvable pour cette commune.")
+
+    connu = populations.MILLESIMES.get(millesime_publie)
+    if connu:
+        alertes.append(f"Le millésime {millesime_publie} n'entre en vigueur qu'au "
+                       f"{_date_fr(connu['vigueur'])}.")
+        entrees.append(_entree("publiée, à venir", millesime_publie,
+                               publie["municipale"], publie["totale"]))
+    else:
+        alertes.append(f"Millésime {millesime_publie} publié : date d'entrée en vigueur inconnue "
+                       "du serveur, à vérifier.")
+        entrees.append(_entree("publiée", millesime_publie, publie["municipale"], publie["totale"]))
+    return entrees, None if inconnu else vigueur, alertes
+
+
+def _liste(candidats: list[dict], message: str, url: str) -> str:
+    courte = [
+        {"code": c["code"], "nom": c["nom"], "departement": (c.get("departement") or {}).get("code")}
+        for c in candidats[:CANDIDATS_MAX]
+    ]
+    alertes = [message, "Liste de communes : pas de millésime."]
+    if len(candidats) > CANDIDATS_MAX:
+        alertes.append(f"{len(candidats)} résultats, {CANDIDATS_MAX} affichés : préciser le département.")
+    return contrat.reponse({"communes": courte}, _source_geo(url), alertes=alertes)
+
+
+def commune(code: str | None = None, nom: str | None = None, departement: str | None = None) -> str:
+    departement = (departement or "").strip().upper() or None
+    if departement and not DEPARTEMENT.match(departement):
+        raise ValueError("Département attendu sous forme de code, par exemple 93 ou 2A.")
+    code = (code or "").strip().upper() or None
+    nom = (nom or "").strip() or None
+
+    if code is None:
+        if not nom:
+            raise ValueError("Indiquer le code INSEE (5 caractères) ou le nom de la commune.")
+        if len(nom) > 80:
+            raise ValueError("Nom de commune trop long.")
+        candidats = geo.par_nom(nom, departement)
+        exacts = [c for c in candidats if geo.normaliser(c["nom"]) == geo.normaliser(nom)]
+        url = geo.url_recherche(nom, departement)
+        if len(exacts) > 1:
+            return _liste(exacts, "Plusieurs communes portent ce nom : préciser le département ou "
+                                  "le code. Aucune n'a été choisie.", url)
+        if not exacts:
+            message = ("Aucune commune de ce nom exact : noms proches, aucune n'a été choisie."
+                       if candidats else "Aucune commune trouvée.")
+            return _liste(candidats, message, url)
+        code = exacts[0]["code"]
+    elif not CODE.match(code):
+        raise ValueError("Code INSEE attendu : 5 caractères (ce n'est pas un code postal).")
+
+    fiche = geo.par_code(code)
+    if fiche is None:
+        return contrat.reponse(
+            {"trouve": False}, _source_geo(geo.url_commune(code)),
+            alertes=["Aucune commune pour ce code INSEE (un code postal n'est pas un code INSEE).",
+                     "Pas de millésime."],
+        )
+
+    entrees, millesime, alertes = calculer_populations(
+        code, contrat.maintenant().date(), fiche.get("population")
+    )
+    postaux = fiche.get("codesPostaux") or []
+    donnees = {
+        "code": fiche["code"],
+        "nom": fiche["nom"],
+        "siren": fiche.get("siren"),
+        "epci": fiche.get("epci"),
+        "departement": fiche.get("departement"),
+        "region": fiche.get("region"),
+        "codes_postaux": postaux[:POSTAUX_MAX],
+        "populations": entrees,
+    }
+    if len(postaux) > POSTAUX_MAX:
+        donnees["codes_postaux_total"] = len(postaux)
+    if not fiche.get("epci"):
+        alertes.append("Aucun EPCI renseigné pour cette commune.")
+    alertes.append(ALERTE_DGF)
+    alertes.append(ALERTE_TOTALE)
+    return contrat.reponse(donnees, _source(code), millesime=millesime, alertes=alertes)

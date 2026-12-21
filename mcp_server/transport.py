@@ -19,10 +19,14 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
 from mcp_server import VERSION
+from mcp_server.cache import Cache
+from mcp_server.journal import pseudonyme
+from mcp_server.limiteur import Limiteur
 
 DELAI_S = 15
 #: Tentatives au plus, première comprise : deux reprises, jamais davantage.
@@ -35,8 +39,38 @@ TAILLE_AMONT_MAX = 40 * 1024 * 1024
 
 LOGGER = logging.getLogger("donnees_publiques.transport")
 
+#: Liste fermée des hôtes appelés, avec leur plafond en requêtes par seconde. Limites
+#: relevées au lot L0 : Melodi 20, Recherche d'entreprises 7 (30 par ASN), découpage
+#: administratif non documentée. Chaque plafond garde une marge.
+HOTES: dict[str, int] = {
+    "geo.api.gouv.fr": 10,
+    "api.insee.fr": 10,
+    "recherche-entreprises.api.gouv.fr": 5,
+}
+
+CACHE = Cache()
+LIMITEUR = Limiteur(HOTES)
+
+
+def _verifier_hote(url: str) -> str:
+    morceaux = urllib.parse.urlsplit(url)
+    hote = morceaux.hostname or ""
+    if morceaux.scheme != "https" or hote not in HOTES or morceaux.port not in (None, 443):
+        LOGGER.error("hote refuse hote=%s", hote)
+        raise ErreurSource("Hôte non autorisé.")
+    return hote
+
+
+class _Redirections(urllib.request.HTTPRedirectHandler):
+    """Une redirection ne doit pas sortir de la liste fermée."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _verifier_hote(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 #: Indirections pour les tests : aucun appel réseau ni attente réelle.
-_ouvrir = urllib.request.urlopen
+_ouvrir = urllib.request.build_opener(_Redirections).open
 _dormir = time.sleep
 
 
@@ -88,10 +122,19 @@ def _delai_reprise(entetes: Any, tentative: int, debut: float) -> float | None:
     return delai if delai <= restant else None
 
 
+def _corps_refus(exc: urllib.error.HTTPError) -> str:
+    """Début du corps d'un refus. Melodi le compresse aussi."""
+    try:
+        brut = exc.read(4096)
+        if exc.headers is not None and exc.headers.get("Content-Encoding") == "gzip":
+            brut = gzip.decompress(brut)
+    except (OSError, EOFError):
+        return ""
+    return " ".join(brut.decode("utf-8", "replace").split())[:200]
+
+
 def _erreur_http(exc: urllib.error.HTTPError, hote: str) -> ErreurSource:
-    corps = ""
-    if exc.code == 400:
-        corps = " ".join(exc.read(500).decode("utf-8", "replace").split())[:200]
+    corps = _corps_refus(exc) if exc.code == 400 else ""
     if exc.code == 429:
         message = message_quota(hote, _retry_after(exc.headers))
     elif exc.code == 404:
@@ -103,10 +146,24 @@ def _erreur_http(exc: urllib.error.HTTPError, hote: str) -> ErreurSource:
     return ErreurSource(message, statut=exc.code, corps=corps)
 
 
-def get_json(url: str) -> Any:
-    """GET puis décodage JSON, avec au plus deux reprises sur 429 ou 5xx."""
-    morceaux = urllib.parse.urlsplit(url)
-    hote, chemin = morceaux.hostname or "", morceaux.path
+HEURE = 3600.0
+JOUR = 24 * HEURE
+
+
+def get_json(url: str, *, ttl: float = 0.0, extraire: Callable[[Any], Any] | None = None) -> Any:
+    """GET puis décodage JSON, avec cache en mémoire, plafond et reprise bornée."""
+    hote = _verifier_hote(url)
+    valeur = CACHE.lire(url)
+    if valeur is None:
+        valeur = _appeler(url, hote)
+        if extraire:
+            valeur = extraire(valeur)
+        CACHE.ecrire(url, valeur, ttl)
+    return valeur
+
+
+def _appeler(url: str, hote: str) -> Any:
+    chemin = urllib.parse.urlsplit(url).path
     requete = urllib.request.Request(
         url,
         headers={
@@ -119,6 +176,11 @@ def get_json(url: str) -> Any:
     tentative = 0
     while True:
         tentative += 1
+        attente = LIMITEUR.reserver(hote)
+        if attente is None:
+            raise ErreurSource(message_quota(hote, LIMITEUR.blocage(hote)), statut=429)
+        if attente:
+            _dormir(attente)
         try:
             with _ouvrir(requete, timeout=DELAI_S) as reponse:
                 brut = reponse.read(TAILLE_AMONT_MAX + 1)
@@ -130,7 +192,10 @@ def get_json(url: str) -> Any:
         except urllib.error.HTTPError as exc:
             delai = _delai_reprise(exc.headers, tentative, debut) if exc.code in STATUTS_REJOUES else None
             if delai is None:
-                LOGGER.warning("echec hote=%s chemin=%s statut=%s", hote, _chemin_sur(chemin), exc.code)
+                LOGGER.warning("echec hote=%s chemin=%s statut=%s ref=%s", hote,
+                               _chemin_sur(chemin), exc.code, pseudonyme(url))
+                if exc.code == 429:
+                    LIMITEUR.bloquer(hote, _retry_after(exc.headers))
                 raise _erreur_http(exc, hote) from None
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             LOGGER.warning("echec hote=%s type=%s", hote, type(exc).__name__)
