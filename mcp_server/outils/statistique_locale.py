@@ -29,7 +29,7 @@ def _source(url: str) -> dict[str, str]:
 def _ajuster(
     cle: str, elements: list, construire: Callable[[list], dict], origine: dict, *,
     millesime=None, alertes: list[str], total: int | None = None,
-    conseil: str = "Préciser la recherche.",
+    conseil: str = "Préciser la recherche.", total_partiel: bool = False,
 ) -> str:
     """Retire des éléments tant que la réponse dépasse le plafond.
 
@@ -40,7 +40,8 @@ def _ajuster(
     while True:
         notes = list(alertes)
         if garde < total:
-            notes.insert(0, f"{garde} éléments affichés sur {total}. {conseil}")
+            sur = f"au moins {total}" if total_partiel else str(total)
+            notes.insert(0, f"{garde} éléments affichés sur {sur}. {conseil}")
         donnees = construire(elements[:garde])
         essai = contrat.reponse(donnees, origine, millesime=millesime, alertes=notes)
         complet = json.loads(essai)["donnees"] == donnees
@@ -187,7 +188,7 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
     if geographie[:4].isdigit():
         alertes.append(f"Périmètres géographiques au 1er janvier {geographie[:4]}.")
     return _ajuster("observations", lignes, construire, _source(url), millesime=millesime,
-                    alertes=alertes, total=len(observations),
+                    alertes=alertes, total=len(observations), total_partiel=incomplet,
                     conseil=f"Période récente et totaux d'abord. Filtrer sur : {', '.join(variables)}.")
 
 

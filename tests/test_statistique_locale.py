@@ -69,6 +69,7 @@ class Statistique(Base):
         r = self.lire(statistique_locale(jeu=JEU, code_geo="93070"))
         self.assertIsNone(r["millesime"])
         self.assertTrue(any("tronqué" in a for a in r["alertes"]), r["alertes"])
+        self.assertTrue(any("sur au moins 1000" in a for a in r["alertes"]), r["alertes"])
 
     def test_refus_melodi_compresse(self):
         import gzip
