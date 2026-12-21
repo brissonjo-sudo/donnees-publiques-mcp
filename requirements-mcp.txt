@@ -1,0 +1,4 @@
+# Versions figées. Même SDK que droit-francais-skill et decp-mcp.
+mcp==2.3.0
+# Fuseau Europe/Paris sur Windows et sur les images sans base de fuseaux.
+tzdata==2026.6

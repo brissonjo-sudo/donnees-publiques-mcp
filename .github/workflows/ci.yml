@@ -13,5 +13,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Vérifier la présence du dépôt
-        run: test -f README.md
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Installer le SDK MCP figé
+        run: python -m pip install -r requirements-mcp.txt
+      - name: Compiler
+        run: python -m compileall -q mcp_server tests
+      - name: Tester hors réseau
+        run: python -m unittest discover -s tests -t . -v
+      - name: Construire l'image et vérifier /health
+        run: |
+          docker build -t donnees-publiques-mcp .
+          docker run -d --name dp -p 8000:8000 donnees-publiques-mcp
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          docker logs dp; exit 1
