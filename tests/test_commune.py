@@ -1,5 +1,7 @@
 import unittest
+from unittest import mock
 
+from mcp_server import populations
 from mcp_server.outils.commune import ALERTE_DGF, commune
 from tests.outillage import Base, fixture, refus
 
@@ -85,6 +87,22 @@ class Fenetre(Base):
         r = self.lire(commune(code="93070"))
         self.assertIsNone(r["millesime"])
         self.assertTrue(any("Périmètre modifié" in a for a in r["alertes"]))
+
+    def test_commune_absente_du_fichier_authentifie(self):
+        recalculee = fixture("melodi_ref_93070")
+        recalculee["observations"] = [
+            {"dimensions": {"TIME_PERIOD": "2023", "POPREF_MEASURE": "PMUN"},
+             "measures": {"OBS_VALUE_NIVEAU": {"value": 1000.0}}}
+        ]
+        self.routes = {
+            "communes/93070?": "geo_93070",
+            "DS_POPULATIONS_REFERENCE": "melodi_ref_93070",
+            "DS_POPULATIONS_HISTORIQUES": recalculee,
+        }
+        with mock.patch.object(populations, "du_fichier", lambda millesime, code: None):
+            r = self.lire(commune(code="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée, non authentifiée")
 
     def test_territoire_inconnu_de_melodi(self):
         self.routes = {

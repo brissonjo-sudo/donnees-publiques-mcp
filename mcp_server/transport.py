@@ -53,9 +53,10 @@ HOTES: dict[str, int] = {
 
 CACHE = Cache()
 LIMITEUR = Limiteur(HOTES)
-#: Les gros fichiers (modalités, catalogue, liste des communes) sont traités un par un :
-#: en parallèle, un appelant anonyme épuiserait la mémoire du service.
-VERROU_GROS = threading.Lock()
+#: Les gros fichiers (modalités, catalogue, liste des communes) sont traités un par un et
+#: par hôte : en parallèle, un appelant anonyme épuiserait la mémoire du service, et une
+#: file unique ferait attendre la recherche de commune derrière les fichiers Melodi.
+VERROUS_GROS = {hote: threading.Lock() for hote in HOTES}
 ATTENTE_GROS_S = 30.0
 
 
@@ -169,12 +170,13 @@ def get_json(
     entree = CACHE.lire(url)
     if entree is None:
         if gros:
-            if not VERROU_GROS.acquire(timeout=ATTENTE_GROS_S):
+            verrou = VERROUS_GROS[hote]
+            if not verrou.acquire(timeout=ATTENTE_GROS_S):
                 raise ErreurSource("Service occupé, réessayer dans quelques secondes.")
             try:
                 entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire)
             finally:
-                VERROU_GROS.release()
+                verrou.release()
         else:
             entree = _charger(url, hote, ttl, extraire)
     instant, valeur = entree

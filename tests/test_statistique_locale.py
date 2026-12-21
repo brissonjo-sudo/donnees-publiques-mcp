@@ -62,6 +62,14 @@ class Statistique(Base):
             with self.subTest(arguments):
                 self.lire(statistique_locale(**arguments))
 
+    def test_resultat_tronque_sans_page_suivante_annoncee(self):
+        observation = {"dimensions": {"TIME_PERIOD": "2023", "AGE": "_T"},
+                       "measures": {"OBS_VALUE_NIVEAU": {"value": 1}}}
+        self.routes[f"data/{JEU}"] = {"observations": [observation] * 1000, "paging": {"first": "x"}}
+        r = self.lire(statistique_locale(jeu=JEU, code_geo="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertTrue(any("tronqué" in a for a in r["alertes"]), r["alertes"])
+
     def test_refus_melodi_compresse(self):
         import gzip
 

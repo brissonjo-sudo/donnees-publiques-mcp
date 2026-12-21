@@ -49,3 +49,7 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
   anonyme), quatre « à corriger » et des mineurs, corrigés sur `fix/relecture`.
 - GitHub Actions ne démarre pas (facturation du compte) : vérifications rejouées en local
   sous Python 3.13, image Docker non construite.
+- Contre-relecture par le même agent : plus rien de bloquant. Trois points restants
+  corrigés (résultat Melodi tronqué sans page annoncée, file unique des gros fichiers,
+  commune absente du fichier authentifié). 49 tests verts, sonde locale correcte.
+- Graphe de code et vault Obsidian générés en local (`graphify-out/`, non versionné).

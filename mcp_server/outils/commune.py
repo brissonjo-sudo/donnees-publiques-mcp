@@ -100,6 +100,9 @@ def calculer_populations(
         else:
             municipale = melodi.population_historique(_geo_melodi(code), vigueur)
             if municipale is not None:
+                # Un fichier authentifié existe et la commune n'y est pas : créée depuis.
+                if populations.MILLESIMES[vigueur]["fichier"]:
+                    statut, inconnu = "recalculée, non authentifiée", True
                 entrees.append(_entree(statut, vigueur, municipale, None))
                 alertes.append(f"Population totale {vigueur} non disponible ; municipale recalculée "
                                "par l'Insee en géographie récente.")

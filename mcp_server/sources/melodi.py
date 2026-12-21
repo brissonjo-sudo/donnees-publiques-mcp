@@ -42,7 +42,11 @@ def _compacter(brut: Any) -> tuple[list[dict], bool]:
         if statut and statut != "A":
             compacte["statut"] = statut
         observations.append(compacte)
-    return observations, "next" in (brut.get("paging") or {})
+    # Melodi n'annonce pas toujours la page suivante : un résultat plein est tenu pour tronqué.
+    pagination = brut.get("paging") or {}
+    incomplet = (len(observations) >= MAX_OBSERVATIONS_AMONT or "next" in pagination
+                 or pagination.get("isLast") is False)
+    return observations, incomplet
 
 
 def _valeur(observation: dict) -> float | None:

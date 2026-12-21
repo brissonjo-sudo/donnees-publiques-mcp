@@ -54,6 +54,15 @@ class GardeFous(Base):
             with self.assertRaisesRegex(transport.ErreurSource, "volumineuse"):
                 transport._decompresser(gzip.compress(b"0" * 100_000), "h")
 
+    def test_la_liste_des_communes_n_attend_pas_melodi(self):
+        self.routes = {"geo.api.gouv.fr": []}
+        with mock.patch.object(transport, "ATTENTE_GROS_S", 0.01):
+            with transport.VERROUS_GROS["api.insee.fr"]:
+                self.assertEqual(
+                    transport.get_json("https://geo.api.gouv.fr/departements", gros=True), [])
+                with self.assertRaisesRegex(transport.ErreurSource, "occupé"):
+                    transport.get_json("https://api.insee.fr/melodi/catalog/all", gros=True)
+
     def test_interroge_le_est_la_date_de_la_donnee_en_cache(self):
         self.routes = {"search?": {"results": []}}
         transport.get_json(URL, ttl=transport.HEURE)

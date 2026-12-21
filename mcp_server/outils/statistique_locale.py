@@ -179,7 +179,10 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
     if millesime is None:
         alertes.append("La source ne donne pas de millésime.")
     if incomplet:
-        alertes.append("La source a tronqué le résultat : ajouter des filtres.")
+        # La période la plus récente de l'extrait n'est pas forcément celle du jeu.
+        millesime = None
+        alertes.append(f"Résultat tronqué par la source à {len(observations)} observations : "
+                       "total et millésime inconnus, ajouter des filtres.")
     geographie = observations[0]["dimensions"].get("GEO", "")
     if geographie[:4].isdigit():
         alertes.append(f"Périmètres géographiques au 1er janvier {geographie[:4]}.")
