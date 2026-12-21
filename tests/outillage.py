@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from mcp_server import contrat, transport
+from mcp_server.sources import geo
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -44,6 +45,7 @@ class Base(unittest.TestCase):
         self.appels: list[str] = []
         self.attentes: list[float] = []
         transport.CACHE.vider()
+        contrat.oublier_interrogations()
         transport.LIMITEUR.reinitialiser()
         maintenant = datetime.fromisoformat(f"{self.JOUR}T12:00:00").replace(tzinfo=contrat.FUSEAU)
         for cible, nom, valeur in (
@@ -58,6 +60,8 @@ class Base(unittest.TestCase):
     def _ouvrir(self, requete, timeout=None):
         url = urllib.parse.unquote(requete.full_url)
         self.appels.append(url)
+        if url == urllib.parse.unquote(geo.URL_LISTE) and url not in self.routes:
+            return Reponse(json.dumps(fixture("geo_liste")).encode("utf-8"))
         for fragment, valeur in self.routes.items():
             if fragment in url:
                 if isinstance(valeur, BaseException):

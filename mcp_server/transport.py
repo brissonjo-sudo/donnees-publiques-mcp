@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import email.utils
 import gzip
+import http.client
+import io
 import json
 import logging
 import math
 import random
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -23,7 +26,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from mcp_server import VERSION
+from mcp_server import VERSION, contrat
 from mcp_server.cache import Cache
 from mcp_server.journal import pseudonyme
 from mcp_server.limiteur import Limiteur
@@ -50,6 +53,10 @@ HOTES: dict[str, int] = {
 
 CACHE = Cache()
 LIMITEUR = Limiteur(HOTES)
+#: Les gros fichiers (modalités, catalogue, liste des communes) sont traités un par un :
+#: en parallèle, un appelant anonyme épuiserait la mémoire du service.
+VERROU_GROS = threading.Lock()
+ATTENTE_GROS_S = 30.0
 
 
 def _verifier_hote(url: str) -> str:
@@ -150,16 +157,48 @@ HEURE = 3600.0
 JOUR = 24 * HEURE
 
 
-def get_json(url: str, *, ttl: float = 0.0, extraire: Callable[[Any], Any] | None = None) -> Any:
+def get_json(
+    url: str,
+    *,
+    ttl: float = 0.0,
+    extraire: Callable[[Any], Any] | None = None,
+    gros: bool = False,
+) -> Any:
     """GET puis décodage JSON, avec cache en mémoire, plafond et reprise bornée."""
     hote = _verifier_hote(url)
-    valeur = CACHE.lire(url)
-    if valeur is None:
-        valeur = _appeler(url, hote)
-        if extraire:
-            valeur = extraire(valeur)
-        CACHE.ecrire(url, valeur, ttl)
+    entree = CACHE.lire(url)
+    if entree is None:
+        if gros:
+            if not VERROU_GROS.acquire(timeout=ATTENTE_GROS_S):
+                raise ErreurSource("Service occupé, réessayer dans quelques secondes.")
+            try:
+                entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire)
+            finally:
+                VERROU_GROS.release()
+        else:
+            entree = _charger(url, hote, ttl, extraire)
+    instant, valeur = entree
+    contrat.noter_interrogation(instant)
     return valeur
+
+
+def _charger(url: str, hote: str, ttl: float, extraire: Callable[[Any], Any] | None) -> tuple:
+    instant = contrat.maintenant()
+    valeur = _appeler(url, hote)
+    if extraire:
+        valeur = extraire(valeur)
+    entree = (instant, valeur)
+    CACHE.ecrire(url, entree, ttl)
+    return entree
+
+
+def _decompresser(brut: bytes, hote: str) -> bytes:
+    """Décompression bornée : la taille est contrôlée sans tout dérouler en mémoire."""
+    with gzip.GzipFile(fileobj=io.BytesIO(brut)) as flux:
+        clair = flux.read(TAILLE_AMONT_MAX + 1)
+    if len(clair) > TAILLE_AMONT_MAX:
+        raise ErreurSource(f"Réponse trop volumineuse de {hote}.")
+    return clair
 
 
 def _appeler(url: str, hote: str) -> Any:
@@ -178,16 +217,20 @@ def _appeler(url: str, hote: str) -> Any:
         tentative += 1
         attente = LIMITEUR.reserver(hote)
         if attente is None:
-            raise ErreurSource(message_quota(hote, LIMITEUR.blocage(hote)), statut=429)
+            blocage = LIMITEUR.blocage(hote)
+            message = (message_quota(hote, blocage) if blocage else
+                       f"Trop d'appels simultanés vers {hote}, réessayer dans quelques secondes.")
+            raise ErreurSource(message, statut=429)
         if attente:
             _dormir(attente)
         try:
             with _ouvrir(requete, timeout=DELAI_S) as reponse:
                 brut = reponse.read(TAILLE_AMONT_MAX + 1)
-                if reponse.headers.get("Content-Encoding") == "gzip":
-                    brut = gzip.decompress(brut)
+                compresse = reponse.headers.get("Content-Encoding") == "gzip"
             if len(brut) > TAILLE_AMONT_MAX:
                 raise ErreurSource(f"Réponse trop volumineuse de {hote}.")
+            if compresse:
+                brut = _decompresser(brut, hote)
             return json.loads(brut.decode("utf-8"))
         except urllib.error.HTTPError as exc:
             delai = _delai_reprise(exc.headers, tentative, debut) if exc.code in STATUTS_REJOUES else None
@@ -197,7 +240,7 @@ def _appeler(url: str, hote: str) -> Any:
                 if exc.code == 429:
                     LIMITEUR.bloquer(hote, _retry_after(exc.headers))
                 raise _erreur_http(exc, hote) from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
             LOGGER.warning("echec hote=%s type=%s", hote, type(exc).__name__)
             raise ErreurSource(f"Échec réseau vers {hote}, réessayer plus tard.") from None
         except ValueError:

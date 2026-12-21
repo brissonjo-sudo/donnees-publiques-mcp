@@ -18,7 +18,7 @@ from mcp.types import ToolAnnotations
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from mcp_server import VERSION
+from mcp_server import VERSION, contrat
 from mcp_server.outils.commune import commune as _commune
 from mcp_server.outils.entreprise import entreprise as _entreprise
 from mcp_server.outils.statistique_locale import statistique_locale as _statistique_locale
@@ -31,9 +31,11 @@ INSTRUCTIONS = (
     "Légifrance. Si personne_physique vaut true, appliquez le cadrage dpo-ct avant toute "
     "réutilisation. Après une période d'inactivité, le premier appel peut être lent."
 )
+# openWorldHint=False comme dans droit-francais-skill : une lecture ne publie rien.
 READ_ONLY = ToolAnnotations(
     readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
 )
+LOGGER = logging.getLogger("donnees_publiques.serveur")
 #: Un appel d'outil tient en quelques centaines d'octets.
 CORPS_MAX = 64 * 1024
 
@@ -46,10 +48,14 @@ server = MCPServer(
 
 
 def _appeler(fonction: Callable[..., str], *args: object) -> str:
+    contrat.oublier_interrogations()
     try:
         return fonction(*args)
     except (ValueError, ErreurSource) as exc:
         raise ToolError(str(exc)) from None
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        LOGGER.error("forme inattendue outil=%s type=%s", fonction.__name__, type(exc).__name__)
+        raise ToolError("Réponse inattendue de la source, donnée non vérifiée.") from None
 
 
 @server.tool(
@@ -94,8 +100,8 @@ def entreprise(recherche: str) -> str:
         "Statistiques Insee par territoire (API Melodi), en trois temps : 1) recherche="
         "mots-clés pour trouver un jeu ; 2) jeu seul pour voir ses dimensions ; 3) jeu et "
         "code_geo (code INSEE de commune, ou EPCI-, DEP-, REG- suivi du code), avec filtres="
-        "{dimension: code}. Ne couvre ni Mayotte ni la délinquance (SSMSI). Citer l'unité, la "
-        "période et la source."
+        "{dimension: code}. Pour la population en vigueur d'une commune, utiliser commune. Ne "
+        "couvre ni Mayotte ni la délinquance (SSMSI). Citer l'unité, la période et la source."
     ),
     annotations=READ_ONLY,
     structured_output=False,

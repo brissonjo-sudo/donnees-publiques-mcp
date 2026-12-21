@@ -15,6 +15,7 @@ class Commune(Base):
             "GEO=COM-93070": "melodi_ref_93070",
             "GEO=COM-75056": "melodi_ref_75056",
             "GEO=COM-97611": "melodi_ref_97611",
+            "DS_POPULATIONS_HISTORIQUES": {"observations": []},
         }
 
     def test_deux_millesimes_dates(self):
@@ -44,6 +45,11 @@ class Commune(Base):
         self.assertNotIn("93070", codes)
         self.assertFalse(any("GEO=" in a for a in self.appels))
 
+    def test_homonymes_evinces_de_la_recherche_floue(self):
+        self.routes["communes?nom=Mont&"] = []
+        r = self.lire(commune(nom="Mont"))
+        self.assertEqual(len(r["donnees"]["communes"]), 3)
+
     def test_paris_additionne_les_arrondissements(self):
         r = self.lire(commune(code="75056"))
         self.assertEqual(r["donnees"]["populations"][0]["totale"], 2119412)
@@ -62,6 +68,32 @@ class Commune(Base):
             with self.subTest(arguments), self.assertRaises(ValueError):
                 commune(**arguments)
         self.assertEqual(self.appels, [])
+
+
+class Fenetre(Base):
+    def test_perimetre_modifie(self):
+        recalculee = fixture("melodi_ref_93070")
+        recalculee["observations"] = [
+            {"dimensions": {"TIME_PERIOD": "2023", "POPREF_MEASURE": "PMUN"},
+             "measures": {"OBS_VALUE_NIVEAU": {"value": 60000.0}}}
+        ]
+        self.routes = {
+            "communes/93070?": "geo_93070",
+            "DS_POPULATIONS_REFERENCE": "melodi_ref_93070",
+            "DS_POPULATIONS_HISTORIQUES": recalculee,
+        }
+        r = self.lire(commune(code="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertTrue(any("Périmètre modifié" in a for a in r["alertes"]))
+
+    def test_territoire_inconnu_de_melodi(self):
+        self.routes = {
+            "communes/97611?": "geo_97611",
+            "GEO=COM-97611": refus(400, "Aucun territoire trouvé pour COM-97611-2026".encode()),
+        }
+        r = self.lire(commune(code="97611"))
+        self.assertIsNone(r["millesime"])
+        self.assertIn("geo.api.gouv.fr", r["source"]["url"])
 
 
 class Apres2027(Commune.__bases__[0]):

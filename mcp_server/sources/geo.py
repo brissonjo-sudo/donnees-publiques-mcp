@@ -39,6 +39,28 @@ def url_recherche(nom: str, departement: str | None = None) -> str:
     return f"{BASE}?{urlencode(params)}"
 
 
+URL_LISTE = f"{BASE}?{urlencode({'fields': 'code,nom,codeDepartement'})}"
+
+
+def _indexer(communes: list[dict]) -> dict[str, list[list[str]]]:
+    index: dict[str, list[list[str]]] = {}
+    for c in communes:
+        index.setdefault(normaliser(c["nom"]), []).append(
+            [c["code"], c["nom"], c.get("codeDepartement") or ""]
+        )
+    return index
+
+
+def homonymes(nom: str, departement: str | None = None) -> list[dict[str, Any]]:
+    """Toutes les communes portant exactement ce nom."""
+    index = transport.get_json(URL_LISTE, ttl=transport.JOUR, extraire=_indexer, gros=True)
+    return [
+        {"code": code, "nom": libelle, "departement": {"code": dep}}
+        for code, libelle, dep in sorted(index.get(normaliser(nom), []))
+        if departement in (None, dep)
+    ]
+
+
 def par_nom(nom: str, departement: str | None = None) -> list[dict[str, Any]]:
-    """Candidats classés par l'API. La recherche amont est floue : comparer les noms ensuite."""
+    """Noms approchants classés par l'API, pour suggestion seulement."""
     return transport.get_json(url_recherche(nom, departement), ttl=transport.JOUR)

@@ -29,9 +29,20 @@ def url_donnees(jeu: str, geo: str, filtres: dict[str, str] | None = None) -> st
 
 
 def donnees(jeu: str, geo: str, filtres: dict[str, str] | None = None) -> tuple[list[dict], bool]:
-    """(observations, liste incomplète ?)"""
-    brut = transport.get_json(url_donnees(jeu, geo, filtres), ttl=transport.JOUR)
-    return brut.get("observations", []), "next" in (brut.get("paging") or {})
+    """(observations, liste incomplète ?). La liste vient du cache : ne pas la modifier."""
+    return transport.get_json(url_donnees(jeu, geo, filtres), ttl=transport.JOUR, extraire=_compacter)
+
+
+def _compacter(brut: Any) -> tuple[list[dict], bool]:
+    """Ne garde que ce qui sert : dimensions, valeur et statut."""
+    observations = []
+    for o in brut.get("observations", []):
+        compacte = {"dimensions": o["dimensions"], "valeur": _valeur(o)}
+        statut = (o.get("attributes") or {}).get("OBS_STATUS")
+        if statut and statut != "A":
+            compacte["statut"] = statut
+        observations.append(compacte)
+    return observations, "next" in (brut.get("paging") or {})
 
 
 def _valeur(observation: dict) -> float | None:
@@ -58,7 +69,7 @@ def population_reference(geo: str) -> dict[str, Any] | None:
         return None
     millesime = max(o["dimensions"]["TIME_PERIOD"] for o in observations)
     valeurs = {
-        o["dimensions"]["POPREF_MEASURE"]: _valeur(o)
+        o["dimensions"]["POPREF_MEASURE"]: o["valeur"]
         for o in observations
         if o["dimensions"]["TIME_PERIOD"] == millesime
     }
@@ -73,7 +84,7 @@ def population_historique(geo: str, millesime: str) -> int | None:
     """Population municipale d'un millésime passé, dans la géographie la plus récente."""
     for o in _populations(JEU_HISTORIQUE, geo):
         if o["dimensions"]["TIME_PERIOD"] == millesime and o["dimensions"].get("POPREF_MEASURE") == "PMUN":
-            return _entier(_valeur(o))
+            return _entier(o["valeur"])
     return None
 
 
@@ -110,7 +121,8 @@ def _extraire_catalogue(brut: Any) -> list[dict[str, str]]:
 
 
 def catalogue() -> list[dict[str, str]]:
-    return transport.get_json(f"{BASE}/catalog/all", ttl=transport.JOUR, extraire=_extraire_catalogue)
+    return transport.get_json(f"{BASE}/catalog/all", ttl=transport.JOUR,
+                              extraire=_extraire_catalogue, gros=True)
 
 
 def _extraire_modalites(brut: Any) -> dict[str, dict[str, Any]]:
@@ -130,4 +142,5 @@ def _extraire_modalites(brut: Any) -> dict[str, dict[str, Any]]:
 
 def modalites(jeu: str) -> dict[str, dict[str, Any]]:
     """{dimension: {libelle, modalites: {code: libellé}}}, hors géographie."""
-    return transport.get_json(f"{BASE}/range/{jeu}", ttl=transport.JOUR, extraire=_extraire_modalites)
+    return transport.get_json(f"{BASE}/range/{jeu}", ttl=transport.JOUR,
+                              extraire=_extraire_modalites, gros=True)

@@ -37,3 +37,15 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
   et six corrections, intégrés après contrôle de l'article R. 2151-2 du code général des
   collectivités territoriales sur Légifrance.
 - L0 terminé côté vérifications. L1 attend les arbitrages de Jo.
+
+### L1 à L4, 21/12/2026
+
+- Écart au rituel : lots écrits par la session principale (Sonnet), sans sous-agent ni
+  worktree. Les outils partagent le client Melodi et les constats du lot L0 : les
+  transmettre à trois sous-agents coûtait plus que les écrire. L2 et L3 sont réunis (même
+  module de transport).
+- Relecture Opus par un agent neuf : deux remarques bloquantes (population 2025 rendue
+  sans son entrée en vigueur par `statistique_locale`, mémoire épuisable par un appelant
+  anonyme), quatre « à corriger » et des mineurs, corrigés sur `fix/relecture`.
+- GitHub Actions ne démarre pas (facturation du compte) : vérifications rejouées en local
+  sous Python 3.13, image Docker non construite.

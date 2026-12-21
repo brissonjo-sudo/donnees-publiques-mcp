@@ -33,6 +33,30 @@ class Entreprise(Base):
         self.assertIsNone(r["donnees"]["siege"]["adresse"])
         self.assertIn(ALERTE_DIFFUSION, r["alertes"])
 
+    def test_etablissement_ferme_d_une_unite_active(self):
+        reponse = fixture("ent_individuelle")
+        unite = reponse["results"][0]
+        unite["nature_juridique"] = "5710"
+        unite["matching_etablissements"] = [
+            {**unite["siege"], "siret": "00000003400025", "etat_administratif": "F",
+             "est_siege": False}
+        ]
+        self.routes = {"search?": reponse}
+        r = self.lire(entreprise("00000003400025"))
+        self.assertTrue(any("toujours active" in a for a in r["alertes"]))
+        self.assertTrue(any("non renseignée" in a for a in r["alertes"]))
+
+    def test_champs_tres_longs_sous_le_plafond(self):
+        reponse = fixture("ent_partielle")
+        unite = reponse["results"][0]
+        unite["nom_complet"] = "DENOMINATION " * 60
+        unite["siege"]["adresse"] = "ADRESSE " * 60
+        unite["etat_administratif"] = "C"
+        unite["matching_etablissements"] = [dict(unite["siege"])]
+        self.routes = {"search?": reponse}
+        r = self.lire(entreprise(unite["siege"]["siret"]))
+        self.assertEqual(r["donnees"]["siren"], unite["siren"])
+
     def test_requete_sans_dirigeants(self):
         self.interroger("ent_cessee")
         self.assertIn("minimal=true", self.appels[0])

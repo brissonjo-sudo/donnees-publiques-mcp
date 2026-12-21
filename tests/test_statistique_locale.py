@@ -36,6 +36,32 @@ class Statistique(Base):
         self.assertEqual(d["observations"][0]["TIME_PERIOD"], "2023")
         self.assertTrue(any("éléments affichés sur" in a for a in r["alertes"]))
 
+    def test_population_non_en_vigueur_signalee(self):
+        self.routes.update({
+            "range/DS_POPULATIONS_REFERENCE": {"range": []},
+            "data/DS_POPULATIONS_REFERENCE": "melodi_ref_93070",
+        })
+        r = self.lire(statistique_locale(jeu="DS_POPULATIONS_REFERENCE", code_geo="93070"))
+        self.assertTrue(any("1er janvier 2027" in a for a in r["alertes"]), r["alertes"])
+        self.assertTrue(any("DGF" in a for a in r["alertes"]))
+
+    def test_plafond_avec_de_nombreuses_dimensions(self):
+        dimensions = [f"DIMENSION_{n}" for n in range(8)]
+        plage = {"range": [
+            {"concept": {"code": d, "label": {"fr": d}},
+             "values": [{"code": f"C{i}", "label": {"fr": "Libellé très long " * 4}} for i in range(20)]}
+            for d in dimensions
+        ]}
+        donnees = {"observations": [
+            {"dimensions": {"TIME_PERIOD": "2023", **{d: f"C{i}" for d in dimensions}},
+             "measures": {"OBS_VALUE_NIVEAU": {"value": i}}}
+            for i in range(20)
+        ]}
+        self.routes.update({f"range/{JEU}": plage, f"data/{JEU}": donnees})
+        for arguments in ({"jeu": JEU}, {"jeu": JEU, "code_geo": "93070"}):
+            with self.subTest(arguments):
+                self.lire(statistique_locale(**arguments))
+
     def test_refus_melodi_compresse(self):
         import gzip
 

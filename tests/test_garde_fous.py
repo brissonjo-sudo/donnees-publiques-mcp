@@ -1,7 +1,10 @@
 import unittest
 import urllib.request
+from datetime import timedelta
+from unittest import mock
 
-from mcp_server import transport
+from mcp_server import contrat, transport
+from mcp_server.cache import Cache
 from mcp_server.limiteur import Limiteur
 from tests.outillage import Base, refus
 
@@ -23,6 +26,43 @@ class GardeFous(Base):
         with self.assertRaises(transport.ErreurSource):
             transport.get_json(URL)
         self.assertEqual(len(self.appels), transport.TENTATIVES_MAX)
+
+    def test_429_court_reprise_puis_abandon(self):
+        self.routes = {"search?": refus(429, entetes={"Retry-After": "1"})}
+        with self.assertRaisesRegex(transport.ErreurSource, "réessayer dans 1 secondes"):
+            transport.get_json(URL)
+        self.assertEqual(len(self.appels), transport.TENTATIVES_MAX)
+        self.assertEqual(self.attentes[:2], [1.0, 1.0])
+
+    def test_refus_local_sans_parler_de_quota(self):
+        self.routes = {"search?": {"results": []}}
+        with self.assertRaisesRegex(transport.ErreurSource, "simultanés"):
+            for n in range(40):
+                transport.get_json(f"{URL}&n={n}")
+
+    def test_cache_borne_en_volume(self):
+        cache = Cache(volume_max=100)
+        for n in range(20):
+            cache.ecrire(str(n), "x" * 30, 60)
+        self.assertLessEqual(cache.volume, 100)
+        self.assertIsNone(cache.lire("0"))
+
+    def test_reponse_amont_trop_grosse_une_fois_decompressee(self):
+        import gzip
+
+        with mock.patch.object(transport, "TAILLE_AMONT_MAX", 1000):
+            with self.assertRaisesRegex(transport.ErreurSource, "volumineuse"):
+                transport._decompresser(gzip.compress(b"0" * 100_000), "h")
+
+    def test_interroge_le_est_la_date_de_la_donnee_en_cache(self):
+        self.routes = {"search?": {"results": []}}
+        transport.get_json(URL, ttl=transport.HEURE)
+        plus_tard = contrat.maintenant() + timedelta(hours=1)
+        with mock.patch.object(contrat, "maintenant", lambda: plus_tard):
+            contrat.oublier_interrogations()
+            transport.get_json(URL, ttl=transport.HEURE)
+            texte = contrat.reponse({}, contrat.source("p", "s", "u"), millesime="x")
+        self.assertIn("T12:00:00", texte)
 
     def test_pas_de_reprise_sur_400(self):
         self.routes = {"search?": refus(400)}

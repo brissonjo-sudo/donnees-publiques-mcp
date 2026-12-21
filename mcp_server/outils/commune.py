@@ -9,8 +9,8 @@ from typing import Any
 from mcp_server import contrat, populations
 from mcp_server.sources import geo, melodi
 
-CODE = re.compile(r"^(\d{5}|2[AB]\d{3})$")
-DEPARTEMENT = re.compile(r"^(\d{2,3}|2[AB])$")
+CODE = re.compile(r"^([0-9]{5}|2[AB][0-9]{3})$")
+DEPARTEMENT = re.compile(r"^([0-9]{2,3}|2[AB])$")
 CANDIDATS_MAX = 10
 POSTAUX_MAX = 5
 
@@ -88,6 +88,14 @@ def calculer_populations(
         statut = "à confirmer" if inconnu else "en vigueur"
         valeurs = populations.du_fichier(vigueur, code)
         if valeurs:
+            # La série Insee est recalculée en géographie récente : un écart avec le
+            # chiffre authentifié signale un changement de périmètre.
+            recalculee = melodi.population_historique(_geo_melodi(code), vigueur)
+            if recalculee is not None and recalculee != valeurs[0]:
+                statut = "périmètre modifié"
+                inconnu = True
+                alertes.append(f"Périmètre modifié depuis le millésime {vigueur} : le chiffre "
+                               "authentifié ne couvre pas la commune actuelle.")
             entrees.append(_entree(statut, vigueur, *valeurs))
         else:
             municipale = melodi.population_historique(_geo_melodi(code), vigueur)
@@ -96,7 +104,9 @@ def calculer_populations(
                 alertes.append(f"Population totale {vigueur} non disponible ; municipale recalculée "
                                "par l'Insee en géographie récente.")
             else:
-                alertes.append(f"Population {vigueur} introuvable pour cette commune.")
+                inconnu = True
+                alertes.append(f"Millésime {vigueur} introuvable pour cette commune (créée ou "
+                               "modifiée depuis).")
 
     connu = populations.MILLESIMES.get(millesime_publie)
     if connu:
@@ -135,7 +145,7 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
         if len(nom) > 80:
             raise ValueError("Nom de commune trop long.")
         candidats = geo.par_nom(nom, departement)
-        exacts = [c for c in candidats if geo.normaliser(c["nom"]) == geo.normaliser(nom)]
+        exacts = geo.homonymes(nom, departement)
         url = geo.url_recherche(nom, departement)
         if len(exacts) > 1:
             return _liste(exacts, "Plusieurs communes portent ce nom : préciser le département ou "
@@ -160,6 +170,10 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
         code, contrat.maintenant().date(), fiche.get("population")
     )
     postaux = fiche.get("codesPostaux") or []
+    couvert = entrees[0]["statut"] != "millésime inconnu"
+    origine = _source(code) if couvert else _source_geo(geo.url_commune(code))
+    if code in populations.CODES_ARRONDISSEMENTS:
+        alertes.append("Arrondissement municipal, pas une commune.")
     donnees = {
         "code": fiche["code"],
         "nom": fiche["nom"],
@@ -176,4 +190,4 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
         alertes.append("Aucun EPCI renseigné pour cette commune.")
     alertes.append(ALERTE_DGF)
     alertes.append(ALERTE_TOTALE)
-    return contrat.reponse(donnees, _source(code), millesime=millesime, alertes=alertes)
+    return contrat.reponse(donnees, origine, millesime=millesime, alertes=alertes)

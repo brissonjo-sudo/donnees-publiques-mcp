@@ -8,7 +8,7 @@ from typing import Any
 from mcp_server import contrat
 from mcp_server.sources import entreprises as source
 
-NUMERO = re.compile(r"^[\d .]+$")
+NUMERO = re.compile(r"^[0-9 .]+$")
 ENTREPRENEUR_INDIVIDUEL = "1000"
 RESULTATS_MAX = 5
 SIREN_LA_POSTE = "356000000"
@@ -68,6 +68,17 @@ def _source(url: str) -> dict[str, str]:
     return contrat.source("Insee (Sirene), via la DINUM", "API Recherche d'entreprises", url)
 
 
+def _alertes_etablissement(unite: dict, etablissement: dict) -> list[str]:
+    if etablissement.get("etat_administratif") != "F":
+        return []
+    alertes = []
+    if unite.get("etat_administratif") == "A":
+        alertes.append("Établissement demandé fermé, unité légale toujours active.")
+    if not etablissement.get("date_fermeture"):
+        alertes.append("Date de fermeture de l'établissement non renseignée par la source.")
+    return alertes
+
+
 def _fiche(unite: dict, numero: str, url: str) -> str:
     siege = unite.get("siege") or {}
     nature = unite.get("nature_juridique")
@@ -92,6 +103,7 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
         if trouves:
             blocs.append(trouves[0])
             donnees["etablissement_demande"] = _etablissement(trouves[0])
+            alertes += _alertes_etablissement(unite, trouves[0])
         else:
             donnees["etablissement_demande"] = None
             alertes.append("SIRET absent de la réponse : établissement non vérifié.")
@@ -99,11 +111,16 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
     if unite.get("etat_administratif") == "C":
         if not unite.get("date_fermeture"):
             alertes.append("Unité cessée, date de cessation non renseignée par la source.")
+            if siege.get("date_fermeture"):
+                alertes.append(f"Indice seulement : siège fermé le {siege['date_fermeture']}.")
         if siege.get("etat_administratif") == "A":
             alertes.append("Unité cessée mais siège encore marqué ouvert dans la source.")
+    partielle = _partielle(*blocs)
+    # La diffusion partielle résulte de l'opposition d'une personne : même cadrage.
+    personne = personne or partielle
     if personne:
         alertes.insert(0, ALERTE_PERSONNE)
-    if _partielle(*blocs):
+    if partielle:
         alertes.append(ALERTE_DIFFUSION)
     maj = (unite.get("date_mise_a_jour_insee") or "")[:10]
     alertes.append(f"Pas de millésime : données Sirene, fiche mise à jour par l'Insee le {maj or 'date inconnue'}.")
@@ -116,9 +133,10 @@ def _par_nom(nom: str) -> str:
     resultats, personne, partielle = [], False, False
     for unite in brut.get("results", [])[:RESULTATS_MAX]:
         siege = unite.get("siege") or {}
-        physique = unite.get("nature_juridique") == ENTREPRENEUR_INDIVIDUEL
+        masquee = _partielle(unite, siege)
+        physique = masquee or unite.get("nature_juridique") == ENTREPRENEUR_INDIVIDUEL
         personne = personne or physique
-        partielle = partielle or _partielle(unite, siege)
+        partielle = partielle or masquee
         resultats.append({
             "siren": unite.get("siren"),
             "denomination": (_diffuse(unite.get("nom_complet")) or "")[:80] or None,
