@@ -28,5 +28,5 @@ Jo). `decp-mcp` non modifié.
 1. Jo règle la facturation GitHub, puis relancer les tâches en échec et fusionner les PR
    dans l'ordre 1 à 5 (changer la base de chaque PR vers `main` après la précédente).
 2. L5 après accord de Jo : service Render (Dockerfile, `/health`), puis variable de dépôt
-   `SERVICE_URL` pour activer la sonde.
+   `SERVICE_URL` (adresse se terminant par `/mcp`) pour activer la sonde.
 3. L6 : ADR 0044, manifestes MCP, consignes des skills sources.
