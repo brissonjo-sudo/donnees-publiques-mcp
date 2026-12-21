@@ -10,3 +10,6 @@
 - Corrections de la relecture du 21/12/2026 : entrée en vigueur signalée par
   `statistique_locale`, mémoire bornée, plafond de 1 500 caractères garanti, homonymes
   exacts complets, changement de périmètre détecté, établissement fermé signalé.
+- Corrections après les commentaires de PR : origine et authentification de chaque
+  population, plafond global de mémoire, raccourcissements signalés, sonde sur les champs,
+  dépendances figées, notice MIT et fichier des populations reproductible.

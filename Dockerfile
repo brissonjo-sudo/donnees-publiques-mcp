@@ -11,8 +11,8 @@ WORKDIR /app
 RUN apk upgrade --no-cache
 RUN addgroup -S app && adduser -S -G app app
 
-COPY requirements-mcp.txt ./
-RUN python -m pip install --no-cache-dir --requirement requirements-mcp.txt \
+COPY requirements-mcp.txt constraints-mcp.txt ./
+RUN python -m pip install --no-cache-dir --requirement requirements-mcp.txt --constraint constraints-mcp.txt \
     && python -m pip uninstall --yes pip
 
 COPY mcp_server/ ./mcp_server/

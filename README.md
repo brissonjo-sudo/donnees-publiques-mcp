@@ -35,7 +35,7 @@ Chaque réponse porte la même structure (`donnees`, `source`, `millesime`,
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-mcp.txt
+.venv\Scripts\python -m pip install -r requirements-mcp.txt -c constraints-mcp.txt
 .venv\Scripts\python -m mcp_server.server                              # stdio
 .venv\Scripts\python -m mcp_server.server --transport streamable-http  # /mcp et /health
 ```
@@ -52,10 +52,13 @@ python -m venv .venv
 ## Entretien annuel (décembre)
 
 À la publication des populations de référence par l'Insee : ajouter le millésime dans
-`mcp_server/populations.py` (entrée en vigueur, géographie, décret) et, si possible, le
-fichier `mcp_server/data/populations_<millésime>.csv`. Sans cette ligne, le serveur
-signale que la date d'entrée en vigueur est inconnue et ne prétend pas savoir quel
-millésime s'applique.
+`mcp_server/populations.py` (entrée en vigueur, géographie) et, si possible, le fichier
+`mcp_server/data/populations_<millésime>.csv` (script `outils_donnees/populations.py`).
+Sans cette ligne, le serveur signale que la date d'entrée en vigueur est inconnue et ne
+prétend pas savoir quel millésime s'applique. `authentification` reste `None` tant que le
+décret n'a pas été vérifié sur Légifrance.
+
+Versions, reproductibilité et mémoire : [`docs/reproductibilite.md`](docs/reproductibilite.md).
 
 ## Licence
 

@@ -25,8 +25,9 @@ Jo). `decp-mcp` non modifié.
 - Diffusion partielle : aucune unité au statut `P` obtenue de l'API entreprises.
 
 ## 6. Prochaines étapes précises
-1. Jo règle la facturation GitHub, puis relancer les tâches en échec et fusionner les PR
-   dans l'ordre 1 à 5 (changer la base de chaque PR vers `main` après la précédente).
+1. Jo règle la facturation GitHub, puis diriger la PR 5 vers `main` et la fusionner seule
+   par commit de fusion : elle contient les PR 1 à 4, encore réglées sur Python 3.12.
 2. L5 après accord de Jo : service Render (Dockerfile, `/health`), puis variable de dépôt
    `SERVICE_URL` (adresse se terminant par `/mcp`) pour activer la sonde.
-3. L6 : ADR 0044, manifestes MCP, consignes des skills sources.
+3. L6 : ADR 0046 (voir `DECISIONS.md`, points 10 et 11), manifestes MCP, consignes des
+   skills sources.

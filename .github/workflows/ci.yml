@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.15"
       - name: Installer le SDK MCP figé
-        run: python -m pip install -r requirements-mcp.txt
+        run: python -m pip install -r requirements-mcp.txt -c constraints-mcp.txt
       - name: Compiler
         run: python -m compileall -q mcp_server tests
       - name: Tester hors réseau

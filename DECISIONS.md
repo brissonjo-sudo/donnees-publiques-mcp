@@ -19,3 +19,14 @@
 6. Les outils DECP de `decp-mcp` seront repris dans ce dépôt ; archivage seulement alors.
 7. Hébergement sur Render (et non Scaleway).
 8. Diffusion partielle : fixture construite d'après la spécification, avec alerte.
+
+## 21/12/2026, corrections après les commentaires de PR (plan approuvé par Jo)
+
+9. Une date d'entrée en vigueur ne vaut pas authentification. Si le décret d'un millésime
+   en vigueur n'est pas vérifié, la réponse garde le millésime, porte
+   `authentification: null` et le signale.
+10. Lot L6 : la passation réserve l'ADR 0044, mais 0044 et 0045 sont pris par des PR
+    ouvertes de `collectivite-territoriale` (52 et 53). Prendre le numéro libre suivant
+    (0046 au 21/12/2026).
+11. Lot L6 : ne pas mêler ce serveur à la version 1.5.5, gelée pour la mesure, sans
+    arbitrage de Jo.

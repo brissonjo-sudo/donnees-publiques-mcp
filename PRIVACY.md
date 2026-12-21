@@ -1,8 +1,11 @@
 # Données personnelles
 
-- **Aucune conservation.** Les réponses des sources sont gardées en mémoire (24 heures
-  pour les communes et statistiques, 1 heure pour les entreprises), jamais sur disque.
-  Un redémarrage les efface.
+- **Aucune conservation persistante** : rien n'est écrit sur disque ni en base.
+- **Cache en mémoire** : les réponses des sources et les adresses de requête qui leur
+  servent de clé (elles contiennent le SIREN, le SIRET, la dénomination ou le code de
+  commune saisi) restent en mémoire 24 heures pour les communes et statistiques, 1 heure
+  pour les entreprises, puis sont périmées. L'éviction a lieu à la lecture suivante, au
+  dépassement du plafond (256 entrées, 8 Mo) ou au redémarrage.
 - **Aucun compte, aucune clé, aucun identifiant d'utilisateur.**
 - **Journaux** : hôte, chemin, code d'erreur et pseudonyme salé de la requête. Jamais de
   SIREN ni de SIRET en clair, jamais de réponse. L'hébergeur journalise de son côté les
