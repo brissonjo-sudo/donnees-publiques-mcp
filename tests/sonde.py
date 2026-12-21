@@ -8,18 +8,68 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from urllib.parse import urlsplit
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from mcp_server.catalog import TOOL_NAMES
+from mcp_server.contrat import TAILLE_MAX
 
 #: Personnes morales publiques et stables : Saint-Ouen-sur-Seine.
 CONTROLES = (
-    ("commune", {"code": "93070"}, "219300704"),
-    ("entreprise", {"recherche": "219300704"}, "actif"),
-    ("statistique_locale", {"jeu": "DS_POPULATIONS_REFERENCE", "code_geo": "93070"}, "COM-93070"),
+    ("commune", {"code": "93070"}),
+    ("entreprise", {"recherche": "219300704"}),
+    ("statistique_locale", {"jeu": "DS_POPULATIONS_REFERENCE", "code_geo": "93070"}),
 )
+HOTES_ATTENDUS = {
+    "commune": {"api.insee.fr", "github.com"},
+    "entreprise": {"recherche-entreprises.api.gouv.fr"},
+    "statistique_locale": {"api.insee.fr"},
+}
+
+
+def _nombre(valeur) -> bool:
+    return isinstance(valeur, (int, float)) and not isinstance(valeur, bool) and valeur > 0
+
+
+def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
+    """Contrôles sur les champs, jamais sur le texte : une URL ou une alerte ne prouve rien."""
+    if outil == "commune":
+        premiere = (donnees.get("populations") or [{}])[0]
+        return [motif for motif, correct in (
+            ("code INSEE inattendu", donnees.get("code") == "93070"),
+            ("SIREN inattendu", donnees.get("siren") == "219300704"),
+            ("population municipale absente", _nombre(premiere.get("municipale"))),
+            ("millésime absent", bool(reponse.get("millesime"))),
+        ) if not correct]
+    if outil == "entreprise":
+        return [motif for motif, correct in (
+            ("SIREN inattendu", donnees.get("siren") == "219300704"),
+            ("état administratif inattendu", donnees.get("etat") == "actif"),
+        ) if not correct]
+    observations = donnees.get("observations") or []
+    return [motif for motif, correct in (
+        ("territoire inattendu", donnees.get("territoire") == "COM-93070"),
+        ("aucune observation chiffrée", any(_nombre(o.get("valeur")) for o in observations)),
+        ("millésime absent", bool(reponse.get("millesime"))),
+    ) if not correct]
+
+
+def verifier(outil: str, texte: str) -> list[str]:
+    """Motifs d'échec d'une réponse d'outil ; liste vide si elle est correcte."""
+    if len(texte) > TAILLE_MAX:
+        return [f"réponse de {len(texte)} caractères"]
+    try:
+        reponse = json.loads(texte)
+        hote = urlsplit(reponse["source"]["url"]).hostname
+        donnees = reponse["donnees"]
+    except (ValueError, KeyError, TypeError):
+        return ["réponse hors contrat"]
+    if not isinstance(donnees, dict):
+        return ["aucune donnée"]
+    motifs = [] if hote in HOTES_ATTENDUS[outil] else [f"source inattendue : {hote}"]
+    return motifs + _metier(outil, reponse, donnees)
 
 
 async def sonder(url: str) -> list[str]:
@@ -30,17 +80,14 @@ async def sonder(url: str) -> list[str]:
             noms = tuple(o.name for o in (await session.list_tools()).tools)
             if noms != TOOL_NAMES:
                 echecs.append(f"outils annoncés : {noms}")
-            for outil, arguments, attendu in CONTROLES:
+            for outil, arguments in CONTROLES:
                 resultat = await session.call_tool(outil, arguments)
                 texte = resultat.content[0].text
-                if resultat.is_error:
-                    echecs.append(f"{outil} : {texte}")
-                    continue
-                reponse = json.loads(texte)
-                if attendu not in texte or not reponse["source"]["url"]:
-                    echecs.append(f"{outil} : « {attendu} » ou la source manque")
-                else:
-                    print(f"ok {outil} ({len(texte)} caractères, millésime {reponse['millesime']})")
+                motifs = [texte] if resultat.is_error else verifier(outil, texte)
+                echecs += [f"{outil} : {motif}" for motif in motifs]
+                if not motifs:
+                    millesime = json.loads(texte)["millesime"]
+                    print(f"ok {outil} ({len(texte)} caractères, millésime {millesime})")
     return echecs
 
 

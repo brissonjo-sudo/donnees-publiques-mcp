@@ -35,6 +35,23 @@ class Commune(Base):
         self.assertIn(ALERTE_DGF, r["alertes"])
         self.assertTrue(any("1er janvier 2027" in a for a in r["alertes"]))
 
+    def test_provenance_et_authentification_par_valeur(self):
+        r = self.lire(commune(code="93070"))
+        vigueur, avenir = r["donnees"]["populations"]
+        self.assertEqual((vigueur["origine"], vigueur["authentification"]),
+                         ("fichier_2023", "décret n° 2025-1362"))
+        self.assertEqual((avenir["origine"], avenir["authentification"]),
+                         ("melodi_reference", None))
+        self.assertIn("donnees_communes.csv", r["source"]["url"])
+
+    def test_extrait_tronque_sans_millesime(self):
+        tronque = fixture("melodi_ref_93070")
+        tronque["paging"] = {"isLast": False}
+        self.routes["GEO=COM-93070"] = tronque
+        r = self.lire(commune(code="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertTrue(any("tronqué" in a for a in r["alertes"]), r["alertes"])
+
     def test_nom_exact(self):
         r = self.lire(commune(nom="saint ouen sur seine"))
         self.assertEqual(r["donnees"]["code"], "93070")
@@ -122,6 +139,9 @@ class Apres2027(Commune.__bases__[0]):
         r = self.lire(commune(code="93070"))
         self.assertEqual(r["millesime"], "2025")
         self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]], [58020])
+        self.assertIsNone(r["donnees"]["populations"][0]["authentification"])
+        self.assertTrue(any("non vérifié" in a for a in r["alertes"]), r["alertes"])
+        self.assertIn("melodi/data", r["source"]["url"])
 
 
 class MillesimeInconnu(Base):

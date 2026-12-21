@@ -3,6 +3,13 @@
 À compléter chaque année, en décembre, à la publication de l'Insee : une ligne par
 millésime, et le fichier `data/populations_<millésime>.csv` s'il est disponible (seul
 moyen d'obtenir la population totale d'un millésime remplacé dans Melodi).
+
+`vigueur` est la date annoncée d'entrée en vigueur, `authentification` le décret identifié :
+une date passée ne vaut pas authentification.
+
+Décret n° 2025-1362 du 26 décembre 2025 : identifié et en vigueur sur Légifrance
+(LEGITEXT000053179793, contrôle du 21/12/2026). Son texte intégral n'a pas pu être lu par
+l'outil et les valeurs n'ont pas été comparées au texte.
 """
 
 from __future__ import annotations
@@ -18,14 +25,14 @@ MILLESIMES: dict[str, dict] = {
     "2023": {
         "vigueur": date(2026, 1, 1),
         "geographie": "2025-01-01",
-        "decret": "décret n° 2025-1362 du 26 décembre 2025",
+        "authentification": "décret n° 2025-1362",
         "fichier": "populations_2023.csv",
     },
     "2025": {
         # Page Insee du catalogue Melodi : « entrent en vigueur au 1er janvier 2027 ».
         "vigueur": date(2027, 1, 1),
         "geographie": "2026-01-01",
-        "decret": None,  # non encore vérifié sur Légifrance au 21/12/2026
+        "authentification": None,  # décret non encore vérifié au 21/12/2026
         "fichier": None,
     },
 }
@@ -42,6 +49,11 @@ CODES_ARRONDISSEMENTS = frozenset(c for codes in ARRONDISSEMENTS.values() for c 
 def millesime_en_vigueur(jour: date) -> str | None:
     passes = [m for m, v in MILLESIMES.items() if v["vigueur"] <= jour]
     return max(passes) if passes else None
+
+
+def authentification(millesime: str | None) -> str | None:
+    """Décret identifié pour le millésime, ou None."""
+    return MILLESIMES.get(millesime or "", {}).get("authentification")
 
 
 @lru_cache(maxsize=None)

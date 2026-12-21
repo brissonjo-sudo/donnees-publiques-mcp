@@ -37,8 +37,12 @@ TENTATIVES_MAX = 3
 BUDGET_REPRISE_S = 8.0
 RECUL_S = 0.5
 STATUTS_REJOUES = frozenset({429, 500, 502, 503, 504})
-#: La liste des modalités d'un jeu Melodi pèse environ 13 Mo.
-TAILLE_AMONT_MAX = 40 * 1024 * 1024
+#: Plafonds d'une réponse amont. Appels ordinaires : le plus gros mesuré pèse 500 Ko. Gros
+#: fichiers : la liste des modalités d'un jeu Melodi pèse environ 13 Mo.
+TAILLE_AMONT_MAX = 4 * 1024 * 1024
+TAILLE_GROS_MAX = 40 * 1024 * 1024
+#: Un refus 400 ne sert qu'à citer sa première phrase.
+TAILLE_REFUS_MAX = 64 * 1024
 
 LOGGER = logging.getLogger("donnees_publiques.transport")
 
@@ -58,6 +62,11 @@ LIMITEUR = Limiteur(HOTES)
 #: file unique ferait attendre la recherche de commune derrière les fichiers Melodi.
 VERROUS_GROS = {hote: threading.Lock() for hote in HOTES}
 ATTENTE_GROS_S = 30.0
+#: Plafond global des appels amont en cours, pour borner la mémoire du service.
+APPELS_EN_COURS_MAX = 8
+EN_COURS = threading.BoundedSemaphore(APPELS_EN_COURS_MAX)
+ATTENTE_APPEL_S = 10.0
+OCCUPE = "Service occupé, réessayer dans quelques secondes."
 
 
 def _verifier_hote(url: str) -> str:
@@ -135,7 +144,8 @@ def _corps_refus(exc: urllib.error.HTTPError) -> str:
     try:
         brut = exc.read(4096)
         if exc.headers is not None and exc.headers.get("Content-Encoding") == "gzip":
-            brut = gzip.decompress(brut)
+            with gzip.GzipFile(fileobj=io.BytesIO(brut)) as flux:
+                brut = flux.read(TAILLE_REFUS_MAX)
     except (OSError, EOFError):
         return ""
     return " ".join(brut.decode("utf-8", "replace").split())[:200]
@@ -172,38 +182,44 @@ def get_json(
         if gros:
             verrou = VERROUS_GROS[hote]
             if not verrou.acquire(timeout=ATTENTE_GROS_S):
-                raise ErreurSource("Service occupé, réessayer dans quelques secondes.")
+                raise ErreurSource(OCCUPE)
             try:
-                entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire)
+                entree = CACHE.lire(url) or _charger(url, hote, ttl, extraire, TAILLE_GROS_MAX)
             finally:
                 verrou.release()
         else:
-            entree = _charger(url, hote, ttl, extraire)
+            entree = _charger(url, hote, ttl, extraire, TAILLE_AMONT_MAX)
     instant, valeur = entree
     contrat.noter_interrogation(instant)
     return valeur
 
 
-def _charger(url: str, hote: str, ttl: float, extraire: Callable[[Any], Any] | None) -> tuple:
-    instant = contrat.maintenant()
-    valeur = _appeler(url, hote)
-    if extraire:
-        valeur = extraire(valeur)
+def _charger(url: str, hote: str, ttl: float, extraire: Callable[[Any], Any] | None,
+             taille_max: int) -> tuple:
+    if not EN_COURS.acquire(timeout=ATTENTE_APPEL_S):
+        raise ErreurSource(OCCUPE)
+    try:
+        instant = contrat.maintenant()
+        valeur = _appeler(url, hote, taille_max)
+        if extraire:
+            valeur = extraire(valeur)
+    finally:
+        EN_COURS.release()
     entree = (instant, valeur)
     CACHE.ecrire(url, entree, ttl)
     return entree
 
 
-def _decompresser(brut: bytes, hote: str) -> bytes:
+def _decompresser(brut: bytes, hote: str, taille_max: int) -> bytes:
     """Décompression bornée : la taille est contrôlée sans tout dérouler en mémoire."""
     with gzip.GzipFile(fileobj=io.BytesIO(brut)) as flux:
-        clair = flux.read(TAILLE_AMONT_MAX + 1)
-    if len(clair) > TAILLE_AMONT_MAX:
+        clair = flux.read(taille_max + 1)
+    if len(clair) > taille_max:
         raise ErreurSource(f"Réponse trop volumineuse de {hote}.")
     return clair
 
 
-def _appeler(url: str, hote: str) -> Any:
+def _appeler(url: str, hote: str, taille_max: int) -> Any:
     chemin = urllib.parse.urlsplit(url).path
     requete = urllib.request.Request(
         url,
@@ -227,12 +243,12 @@ def _appeler(url: str, hote: str) -> Any:
             _dormir(attente)
         try:
             with _ouvrir(requete, timeout=DELAI_S) as reponse:
-                brut = reponse.read(TAILLE_AMONT_MAX + 1)
+                brut = reponse.read(taille_max + 1)
                 compresse = reponse.headers.get("Content-Encoding") == "gzip"
-            if len(brut) > TAILLE_AMONT_MAX:
+            if len(brut) > taille_max:
                 raise ErreurSource(f"Réponse trop volumineuse de {hote}.")
             if compresse:
-                brut = _decompresser(brut, hote)
+                brut = _decompresser(brut, hote, taille_max)
             return json.loads(brut.decode("utf-8"))
         except urllib.error.HTTPError as exc:
             delai = _delai_reprise(exc.headers, tentative, debut) if exc.code in STATUTS_REJOUES else None

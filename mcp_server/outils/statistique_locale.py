@@ -114,6 +114,10 @@ def _alertes_population(jeu: str, geo: str, millesime: str | None) -> list[str]:
     alertes = []
     connu = populations.MILLESIMES.get(millesime or "")
     jour = contrat.maintenant().date()
+    if jeu != melodi.JEU_REFERENCE:
+        alertes.append("Série recalculée en géographie récente : chiffres non authentifiés.")
+    elif connu and connu["vigueur"] <= jour and not connu["authentification"]:
+        alertes.append(commune.alerte_decret(millesime))
     if jeu == melodi.JEU_REFERENCE and connu and connu["vigueur"] > jour:
         alertes.append(f"Le millésime {millesime} n'entre en vigueur qu'au "
                        f"{commune._date_fr(connu['vigueur'])}.")
@@ -170,7 +174,12 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
                     libelles.setdefault(cle, {})[code] = libelle[:60]
         unite = ", ".join(libelles.get("UNIT_MEASURE", {}).values()) or (
             f"unité statistique : {fiche.get('unite') or 'non précisée par la source'}")
-        return {"jeu": jeu, "territoire": geo, "unite": unite, "commun": fixes,
+        preuve = {}
+        if jeu.startswith("DS_POPULATIONS_"):
+            officiel = jeu == melodi.JEU_REFERENCE and not incomplet
+            preuve["authentification"] = (populations.authentification(millesime)
+                                          if officiel else None)
+        return {"jeu": jeu, "territoire": geo, "unite": unite, **preuve, "commun": fixes,
                 "libelles": libelles, "observations": garde}
 
     periodes = [o["dimensions"]["TIME_PERIOD"] for o in observations if "TIME_PERIOD" in o["dimensions"]]

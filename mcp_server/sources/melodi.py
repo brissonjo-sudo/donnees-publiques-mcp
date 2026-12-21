@@ -56,19 +56,19 @@ def _valeur(observation: dict) -> float | None:
     return None
 
 
-def _populations(jeu: str, geo: str) -> list[dict]:
+def _populations(jeu: str, geo: str) -> tuple[list[dict], bool]:
     try:
-        observations, _ = donnees(jeu, geo)
+        return donnees(jeu, geo)
     except transport.ErreurSource as exc:
         if exc.statut == 400 and "Aucun territoire" in exc.corps:
-            return []
+            return [], False
         raise
-    return observations
 
 
 def population_reference(geo: str) -> dict[str, Any] | None:
-    """Dernier millésime publié : {millesime, municipale, totale}, ou None si non couvert."""
-    observations = _populations(JEU_REFERENCE, geo)
+    """Dernier millésime publié : {millesime, municipale, totale, incomplet}, ou None si non
+    couvert. Un extrait incomplet n'établit pas quel millésime est le dernier."""
+    observations, incomplet = _populations(JEU_REFERENCE, geo)
     if not observations:
         return None
     millesime = max(o["dimensions"]["TIME_PERIOD"] for o in observations)
@@ -81,12 +81,14 @@ def population_reference(geo: str) -> dict[str, Any] | None:
         "millesime": millesime,
         "municipale": _entier(valeurs.get("PMUN")),
         "totale": _entier(valeurs.get("PTOT")),
+        "incomplet": incomplet,
     }
 
 
 def population_historique(geo: str, millesime: str) -> int | None:
     """Population municipale d'un millésime passé, dans la géographie la plus récente."""
-    for o in _populations(JEU_HISTORIQUE, geo):
+    observations, _ = _populations(JEU_HISTORIQUE, geo)  # valeur exacte : la troncature
+    for o in observations:  # ne peut que la faire manquer, pas la fausser
         if o["dimensions"]["TIME_PERIOD"] == millesime and o["dimensions"].get("POPREF_MEASURE") == "PMUN":
             return _entier(o["valeur"])
     return None

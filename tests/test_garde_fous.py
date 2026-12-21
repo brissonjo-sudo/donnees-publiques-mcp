@@ -50,9 +50,57 @@ class GardeFous(Base):
     def test_reponse_amont_trop_grosse_une_fois_decompressee(self):
         import gzip
 
-        with mock.patch.object(transport, "TAILLE_AMONT_MAX", 1000):
+        with self.assertRaisesRegex(transport.ErreurSource, "volumineuse"):
+            transport._decompresser(gzip.compress(b"0" * 100_000), "h", 1000)
+
+    def test_appel_ordinaire_plafonne_plus_bas_que_gros(self):
+        self.routes = {"search?": {"results": ["x" * 200]}}
+        with mock.patch.object(transport, "TAILLE_AMONT_MAX", 100):
             with self.assertRaisesRegex(transport.ErreurSource, "volumineuse"):
-                transport._decompresser(gzip.compress(b"0" * 100_000), "h")
+                transport.get_json(URL)
+            self.assertTrue(transport.get_json(URL, gros=True))
+
+    def test_plafond_global_puis_liberation_apres_erreur(self):
+        self.routes = {"search?": refus(400)}
+        with mock.patch.object(transport, "ATTENTE_APPEL_S", 0.01):
+            for n in range(transport.APPELS_EN_COURS_MAX + 2):
+                with self.assertRaisesRegex(transport.ErreurSource, "refusée"):
+                    transport.get_json(f"{URL}&n={n}")
+                transport.LIMITEUR.reinitialiser()
+            for _ in range(transport.APPELS_EN_COURS_MAX):
+                transport.EN_COURS.acquire()
+            try:
+                with self.assertRaisesRegex(transport.ErreurSource, "occupé"):
+                    transport.get_json(URL + "&plein=1")
+            finally:
+                for _ in range(transport.APPELS_EN_COURS_MAX):
+                    transport.EN_COURS.release()
+
+    def test_refus_compresse_decompresse_de_facon_bornee(self):
+        import gzip
+
+        erreur = refus(400, gzip.compress(b"a" * 1_000_000), {"Content-Encoding": "gzip"})
+        with mock.patch.object(transport, "TAILLE_REFUS_MAX", 50):
+            self.assertEqual(transport._corps_refus(erreur), "a" * 50)
+
+    def test_texte_raccourci_signale(self):
+        texte = contrat.reponse({"t": "x" * 3000}, contrat.source("p", "s", "u"),
+                                millesime="2023", alertes=["A"])
+        r = self.lire(texte)
+        self.assertIn(contrat.RACCOURCI, r["alertes"])
+
+    def test_alertes_conservees_quand_les_donnees_sont_retirees(self):
+        alertes = [f"Alerte {n} " + "y" * 150 for n in range(6)]
+        texte = contrat.reponse([1] * 2000, contrat.source("p", "s", "u?q=1"),
+                                millesime="2023", alertes=alertes)
+        r = self.lire(texte)
+        self.assertIsNone(r["donnees"])
+        self.assertEqual(len(r["alertes"]), 7)
+
+    def test_plafond_garanti_meme_avec_des_alertes_demesurees(self):
+        texte = contrat.reponse({}, contrat.source("p" * 3000, "s", "u"),
+                                alertes=["z" * 500] * 100)
+        self.lire(texte)
 
     def test_la_liste_des_communes_n_attend_pas_melodi(self):
         self.routes = {"geo.api.gouv.fr": []}

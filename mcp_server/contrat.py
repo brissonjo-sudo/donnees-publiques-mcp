@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 TAILLE_MAX = 1500
 #: Longueurs de chaîne essayées, dans l'ordre, pour tenir sous le plafond.
 COUPES = (None, 90, 60, 40, 25)
+RACCOURCI = "Textes raccourcis (…) pour tenir dans la limite."
+TROP_LONGUE = "Réponse trop longue, données retirées : préciser la demande."
 FUSEAU = ZoneInfo("Europe/Paris")
 LICENCE_OUVERTE = "Licence Ouverte 2.0"
 
@@ -59,25 +61,40 @@ def reponse(
 ) -> str:
     """JSON compact, jamais plus long que `TAILLE_MAX`.
 
-    Si nécessaire, les chaînes des données sont raccourcies ; en dernier recours les
-    données sont retirées et l'appelant est invité à préciser sa demande.
+    Si nécessaire, les chaînes des données sont raccourcies et une alerte le dit ; en
+    dernier recours les données sont retirées, les alertes raccourcies mais conservées.
     """
     instant = _PLUS_ANCIENNE.get() or maintenant()
+    notes = list(alertes or [])
     enveloppe = {
         "donnees": donnees,
         "source": origine,
         "millesime": millesime,
         "interroge_le": instant.isoformat(timespec="seconds"),
-        "alertes": list(alertes or []),
+        "alertes": notes,
         "personne_physique": personne_physique,
     }
     for longueur in COUPES:
         enveloppe["donnees"] = _couper(donnees, longueur)
-        texte = json.dumps(enveloppe, ensure_ascii=False, separators=(",", ":"))
+        enveloppe["alertes"] = notes + [RACCOURCI] if enveloppe["donnees"] != donnees else notes
+        texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
             return texte
+
     enveloppe["donnees"] = None
     enveloppe["source"] = {**origine, "url": origine["url"].split("?")[0]}
-    enveloppe["alertes"] = (["Réponse trop longue, données retirées : préciser la demande."]
-                            + enveloppe["alertes"])[:3]
+    for longueur in COUPES:
+        enveloppe["alertes"] = [TROP_LONGUE] + _couper(notes, longueur)
+        texte = _serialiser(enveloppe)
+        if len(texte) <= TAILLE_MAX:
+            return texte
+
+    # Plus rien ne tient : enveloppe minimale, de longueur fixe ou presque.
+    enveloppe["source"] = {**enveloppe["source"], **_couper(enveloppe["source"], 100)}
+    enveloppe["millesime"] = _couper(millesime, 25)
+    enveloppe["alertes"] = [TROP_LONGUE] + (["Pas de millésime."] if millesime is None else [])
+    return _serialiser(enveloppe)
+
+
+def _serialiser(enveloppe: dict) -> str:
     return json.dumps(enveloppe, ensure_ascii=False, separators=(",", ":"))
