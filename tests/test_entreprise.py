@@ -1,0 +1,72 @@
+import unittest
+
+from mcp_server.outils.entreprise import ALERTE_DIFFUSION, ALERTE_PERSONNE, entreprise, numero_valide
+from tests.outillage import Base, fixture
+
+
+class Entreprise(Base):
+    def interroger(self, nom_fixture):
+        siret = fixture(nom_fixture)["results"][0]["siege"]["siret"]
+        self.routes = {"search?": nom_fixture}
+        return siret, self.lire(entreprise(siret))
+
+    def test_cessee(self):
+        _, r = self.interroger("ent_cessee")
+        self.assertEqual(r["donnees"]["etat"], "cessé")
+        self.assertEqual(r["donnees"]["date_cessation"], "2024-03-31")
+        self.assertEqual(r["donnees"]["etablissement_demande"]["etat"], "fermé")
+        self.assertFalse(r["personne_physique"])
+
+    def test_cessee_sans_date(self):
+        _, r = self.interroger("ent_cessee_sans_date")
+        self.assertIsNone(r["donnees"]["date_cessation"])
+        self.assertTrue(any("non renseignée" in a for a in r["alertes"]))
+
+    def test_entrepreneur_individuel(self):
+        _, r = self.interroger("ent_individuelle")
+        self.assertTrue(r["personne_physique"])
+        self.assertIn(ALERTE_PERSONNE, r["alertes"])
+        self.assertEqual(r["donnees"]["categorie_juridique"]["libelle"], "Entrepreneur individuel")
+
+    def test_diffusion_partielle(self):
+        _, r = self.interroger("ent_partielle")
+        self.assertIsNone(r["donnees"]["siege"]["adresse"])
+        self.assertIn(ALERTE_DIFFUSION, r["alertes"])
+
+    def test_requete_sans_dirigeants(self):
+        self.interroger("ent_cessee")
+        self.assertIn("minimal=true", self.appels[0])
+        self.assertNotIn("dirigeants", self.appels[0])
+
+    def test_introuvable(self):
+        self.routes = {"search?": {"results": [], "total_results": 0}}
+        r = self.lire(entreprise("000000000"))
+        self.assertFalse(r["donnees"]["trouve"])
+
+    def test_siret_absent_de_la_reponse(self):
+        self.routes = {"search?": "ent_cessee"}
+        r = self.lire(entreprise("00000001800028"))
+        self.assertIsNone(r["donnees"]["etablissement_demande"])
+
+    def test_nom(self):
+        unite = fixture("ent_individuelle")["results"][0]
+        self.routes = {"search?": {"results": [unite] * 5, "total_results": 40}}
+        r = self.lire(entreprise("entite factice"))
+        self.assertLessEqual(len(r["donnees"]["resultats"]), 5)
+        self.assertTrue(r["personne_physique"])
+        self.assertIn("per_page=5", self.appels[0])
+
+    def test_numero_invalide_sans_appel(self):
+        for saisie in ("123456789", "12345", "4416394650002", "ab"):
+            with self.subTest(saisie), self.assertRaises(ValueError):
+                entreprise(saisie)
+        self.assertEqual(self.appels, [])
+
+    def test_cle_de_controle(self):
+        self.assertTrue(numero_valide("219300704"))
+        self.assertTrue(numero_valide("35600000000048"))
+        self.assertFalse(numero_valide("219300705"))
+
+
+if __name__ == "__main__":
+    unittest.main()

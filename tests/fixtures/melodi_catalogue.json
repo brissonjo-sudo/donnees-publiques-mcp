@@ -1,0 +1,128 @@
+[
+ {
+  "identifier": "DS_BPE",
+  "title": [
+   {
+    "content": "Dénombrement des équipements (commerce, sport, services, santé…)",
+    "lang": "fr"
+   },
+   {
+    "content": "Number of facilities (commerce, services, health, etc.)",
+    "lang": "en"
+   }
+  ],
+  "subtitle": [
+   {
+    "content": "La base permanente des équipements (BPE) est une source statistique qui fournit le niveau d'équipements et de services accessibles à la population par commune, intercommunalité, région, département...",
+    "lang": "fr"
+   },
+   {
+    "content": "The permanent equipment base (BPE) is a statistical source which provides the level of equipment and services accessible to the population by commune, intercommunality, region, departement...",
+    "lang": "en"
+   }
+  ],
+  "temporal": {
+   "endPeriod": "2025-01-01T00:00:00",
+   "startPeriod": "2025-01-01T00:00:00"
+  },
+  "statisticalUnit": [
+   {
+    "label": [
+     {
+      "content": "Non précisé",
+      "lang": "fr"
+     },
+     {
+      "content": "Not mentionned",
+      "lang": "en"
+     }
+    ]
+   }
+  ],
+  "modified": "2026-11-12T14:35:51.969651799"
+ },
+ {
+  "identifier": "DS_POPULATIONS_REFERENCE",
+  "title": [
+   {
+    "content": "Populations de référence",
+    "lang": "fr"
+   },
+   {
+    "content": "Reference populations ",
+    "lang": "en"
+   }
+  ],
+  "subtitle": [
+   {
+    "content": "Recensement de la population",
+    "lang": "fr"
+   },
+   {
+    "content": "",
+    "lang": "en"
+   }
+  ],
+  "temporal": {
+   "endPeriod": "2025-01-01T00:00:00",
+   "startPeriod": "2025-01-01T00:00:00"
+  },
+  "statisticalUnit": [
+   {
+    "label": [
+     {
+      "content": "Individu",
+      "lang": "fr"
+     },
+     {
+      "content": "Person",
+      "lang": "en"
+     }
+    ]
+   }
+  ],
+  "modified": "2026-12-17T12:00:07.517217877"
+ },
+ {
+  "identifier": "DS_RP_POPULATION_PRINC",
+  "title": [
+   {
+    "content": "Évolution et structure de la population - Principaux indicateurs (dossier complet)",
+    "lang": "fr"
+   },
+   {
+    "content": "Population – Main indicators",
+    "lang": "en"
+   }
+  ],
+  "subtitle": [
+   {
+    "content": "Recensement de la population - Exploitation principale",
+    "lang": "fr"
+   },
+   {
+    "content": "Main operation",
+    "lang": "en"
+   }
+  ],
+  "temporal": {
+   "endPeriod": "2023-01-01T00:00:00",
+   "startPeriod": "2012-01-01T00:00:00"
+  },
+  "statisticalUnit": [
+   {
+    "label": [
+     {
+      "content": "Individu",
+      "lang": "fr"
+     },
+     {
+      "content": "Person",
+      "lang": "en"
+     }
+    ]
+   }
+  ],
+  "modified": "2026-06-25T12:00:07.761582524"
+ }
+]

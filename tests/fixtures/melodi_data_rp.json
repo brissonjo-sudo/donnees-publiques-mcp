@@ -1,0 +1,1807 @@
+{
+ "observations": [
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3071.35555
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3029.23326
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6100.58881
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 15297.07274
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 15573.50931
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 30870.58204
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6565.32053
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6719.02801
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 13284.34854
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4524.02966
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4811.4051
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 9335.43476
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2315.15785
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2270.49095
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4585.6488
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1832.2477
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1572.53014
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3404.77784
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2684.65375
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1998.65034
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4683.30409
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 852.40606
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 426.1202
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1278.52626
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4589.59543
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4920.07956
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 9509.67499
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5768.38629
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6176.72757
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 11945.11386
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 23750.11278
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 23748.88722
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2012",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 47499.0
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3024.93471
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3327.89003
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6352.82475
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 16777.47455
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 16879.24569
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 33656.72024
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 7261.19495
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 7104.18978
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 14365.38473
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5173.06106
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5564.65974
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 10737.7208
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2611.29925
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2224.56508
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4835.86433
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1813.96968
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1667.67605
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3481.64574
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2512.49946
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2087.38937
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4599.88883
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 698.52978
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 419.71331
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1118.24309
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4969.60684
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5246.70972
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 10216.31656
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6262.62226
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6588.76867
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 12851.39093
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 25552.59628
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 25555.40372
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2017",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 51108.0
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3277.53554
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3691.87917
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y15T24"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6969.4147
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 17457.36939
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 17674.94099
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y20T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 35132.31038
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 7473.31222
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 7550.38325
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y25T39"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 15023.69547
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5214.22898
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5228.05017
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y40T54"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 10442.27915
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2949.34076
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2772.58736
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y55T64"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5721.92811
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2300.80054
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2123.63608
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y65T79"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4424.43662
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 3113.81573
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 2682.63419
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE65"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5796.44993
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 813.01519
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 558.99811
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_GE80"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 1372.01331
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 4579.96963
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 5081.263
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT15"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 9661.23263
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6037.01774
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 6649.22196
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "Y_LT20"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 12686.2397
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "F",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 26608.20286
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "M",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 27006.79714
+    }
+   }
+  },
+  {
+   "attributes": {
+    "OBS_STATUS": "A"
+   },
+   "dimensions": {
+    "GEO": "2026-COM-93070",
+    "SEX": "_T",
+    "FREQ": "A",
+    "TIME_PERIOD": "2023",
+    "RP_MEASURE": "POP",
+    "AGE": "_T"
+   },
+   "measures": {
+    "OBS_VALUE_NIVEAU": {
+     "value": 53615.0
+    }
+   }
+  }
+ ],
+ "identifier": "DS_RP_POPULATION_PRINC",
+ "paging": {
+  "first": "https://api.insee.fr/melodi/data/DS_RP_POPULATION_PRINC?GEO=COM-93070&maxResult=1000&page=1"
+ },
+ "publisher": {
+  "id": "INSEE",
+  "label": [
+   {
+    "content": "Institut national de la statistique et des etudes economiques (INSEE)",
+    "lang": "fr"
+   },
+   {
+    "content": "National Institute of Statistics and Economic Studies",
+    "lang": "en"
+   }
+  ]
+ },
+ "title": {
+  "en": "Population – Main indicators",
+  "fr": "Évolution et structure de la population - Principaux indicateurs (dossier complet)"
+ }
+}

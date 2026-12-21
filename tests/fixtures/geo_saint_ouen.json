@@ -1,0 +1,335 @@
+[
+ {
+  "code": "79284",
+  "nom": "Sainte-Ouenne",
+  "_score": 0.4179777844443091,
+  "departement": {
+   "code": "79",
+   "nom": "Deux-Sèvres"
+  }
+ },
+ {
+  "code": "93070",
+  "nom": "Saint-Ouen-sur-Seine",
+  "_score": 0.33812096917399176,
+  "departement": {
+   "code": "93",
+   "nom": "Seine-Saint-Denis"
+  }
+ },
+ {
+  "code": "41226",
+  "nom": "Saint-Ouen",
+  "_score": 0.31247518079993336,
+  "departement": {
+   "code": "41",
+   "nom": "Loir-et-Cher"
+  }
+ },
+ {
+  "code": "80711",
+  "nom": "Saint-Ouen",
+  "_score": 0.30862689706399216,
+  "departement": {
+   "code": "80",
+   "nom": "Somme"
+  }
+ },
+ {
+  "code": "76171",
+  "nom": "La Chapelle-Saint-Ouen",
+  "_score": 0.22817647029507906,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ },
+ {
+  "code": "95572",
+  "nom": "Saint-Ouen-l'Aumône",
+  "_score": 0.2265976310909846,
+  "departement": {
+   "code": "95",
+   "nom": "Val-d'Oise"
+  }
+ },
+ {
+  "code": "58258",
+  "nom": "Saint-Ouen-sur-Loire",
+  "_score": 0.22087305654795739,
+  "departement": {
+   "code": "58",
+   "nom": "Nièvre"
+  }
+ },
+ {
+  "code": "77428",
+  "nom": "Saint-Ouen-en-Brie",
+  "_score": 0.2114144273563793,
+  "departement": {
+   "code": "77",
+   "nom": "Seine-et-Marne"
+  }
+ },
+ {
+  "code": "72307",
+  "nom": "Saint-Ouen-en-Champagne",
+  "_score": 0.2089636402140111,
+  "departement": {
+   "code": "72",
+   "nom": "Sarthe"
+  }
+ },
+ {
+  "code": "60338",
+  "nom": "Lacroix-Saint-Ouen",
+  "_score": 0.208617518646199,
+  "departement": {
+   "code": "60",
+   "nom": "Oise"
+  }
+ },
+ {
+  "code": "14639",
+  "nom": "Saint-Ouen-le-Pin",
+  "_score": 0.20605709007916187,
+  "departement": {
+   "code": "14",
+   "nom": "Calvados"
+  }
+ },
+ {
+  "code": "37230",
+  "nom": "Saint-Ouen-les-Vignes",
+  "_score": 0.20527719780103487,
+  "departement": {
+   "code": "37",
+   "nom": "Indre-et-Loire"
+  }
+ },
+ {
+  "code": "17376",
+  "nom": "Saint-Ouen-d'Aunis",
+  "_score": 0.2043177663697592,
+  "departement": {
+   "code": "17",
+   "nom": "Charente-Maritime"
+  }
+ },
+ {
+  "code": "77429",
+  "nom": "Saint-Ouen-sur-Morin",
+  "_score": 0.19794621550426902,
+  "departement": {
+   "code": "77",
+   "nom": "Seine-et-Marne"
+  }
+ },
+ {
+  "code": "76628",
+  "nom": "Saint-Ouen-du-Breuil",
+  "_score": 0.19521423271654345,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ },
+ {
+  "code": "61440",
+  "nom": "Saint-Ouen-sur-Iton",
+  "_score": 0.19476986657626966,
+  "departement": {
+   "code": "61",
+   "nom": "Orne"
+  }
+ },
+ {
+  "code": "87172",
+  "nom": "Saint-Ouen-sur-Gartempe",
+  "_score": 0.19199454821450163,
+  "departement": {
+   "code": "87",
+   "nom": "Haute-Vienne"
+  }
+ },
+ {
+  "code": "80100",
+  "nom": "Bettencourt-Saint-Ouen",
+  "_score": 0.1888284174850659,
+  "departement": {
+   "code": "80",
+   "nom": "Somme"
+  }
+ },
+ {
+  "code": "76085",
+  "nom": "Bertreville-Saint-Ouen",
+  "_score": 0.1883441698660495,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ },
+ {
+  "code": "76630",
+  "nom": "Saint-Ouen-sous-Bailly",
+  "_score": 0.18755033166540505,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ },
+ {
+  "code": "72306",
+  "nom": "Saint-Ouen-en-Belin",
+  "_score": 0.18707363094043217,
+  "departement": {
+   "code": "72",
+   "nom": "Sarthe"
+  }
+ },
+ {
+  "code": "27582",
+  "nom": "Saint-Ouen-du-Tilleul",
+  "_score": 0.1866128622851476,
+  "departement": {
+   "code": "27",
+   "nom": "Eure"
+  }
+ },
+ {
+  "code": "76629",
+  "nom": "Saint-Ouen-le-Mauger",
+  "_score": 0.18423988550487838,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ },
+ {
+  "code": "88430",
+  "nom": "Saint-Ouen-lès-Parey",
+  "_score": 0.18399659452248981,
+  "departement": {
+   "code": "88",
+   "nom": "Vosges"
+  }
+ },
+ {
+  "code": "27580",
+  "nom": "Saint-Ouen-de-Thouberville",
+  "_score": 0.18308531816245255,
+  "departement": {
+   "code": "27",
+   "nom": "Eure"
+  }
+ },
+ {
+  "code": "28355",
+  "nom": "Saint-Ouen-Marchefroy",
+  "_score": 0.18096701987700745,
+  "departement": {
+   "code": "28",
+   "nom": "Eure-et-Loir"
+  }
+ },
+ {
+  "code": "51508",
+  "nom": "Saint-Ouen-Domprot",
+  "_score": 0.18081003382925295,
+  "departement": {
+   "code": "51",
+   "nom": "Marne"
+  }
+ },
+ {
+  "code": "27072",
+  "nom": "Bois-Jérôme-Saint-Ouen",
+  "_score": 0.17624803293936378,
+  "departement": {
+   "code": "27",
+   "nom": "Eure"
+  }
+ },
+ {
+  "code": "35304",
+  "nom": "Saint-Ouen-des-Alleux",
+  "_score": 0.17407291309733142,
+  "departement": {
+   "code": "35",
+   "nom": "Ille-et-Vilaine"
+  }
+ },
+ {
+  "code": "72305",
+  "nom": "Saint-Ouen-de-Mimbré",
+  "_score": 0.17401881444164494,
+  "departement": {
+   "code": "72",
+   "nom": "Sarthe"
+  }
+ },
+ {
+  "code": "17377",
+  "nom": "Saint-Ouen-la-Thène",
+  "_score": 0.17395188112190824,
+  "departement": {
+   "code": "17",
+   "nom": "Charente-Maritime"
+  }
+ },
+ {
+  "code": "61439",
+  "nom": "Saint-Ouen-le-Brisoult",
+  "_score": 0.17365267780919116,
+  "departement": {
+   "code": "61",
+   "nom": "Orne"
+  }
+ },
+ {
+  "code": "61438",
+  "nom": "Saint-Ouen-de-Sécherouvre",
+  "_score": 0.1727287769474442,
+  "departement": {
+   "code": "61",
+   "nom": "Orne"
+  }
+ },
+ {
+  "code": "27579",
+  "nom": "Saint-Ouen-de-Pontcheuil",
+  "_score": 0.17264081984556687,
+  "departement": {
+   "code": "27",
+   "nom": "Eure"
+  }
+ },
+ {
+  "code": "53243",
+  "nom": "Saint-Ouën-des-Toits",
+  "_score": 0.16915047984185938,
+  "departement": {
+   "code": "53",
+   "nom": "Mayenne"
+  }
+ },
+ {
+  "code": "14637",
+  "nom": "Saint-Ouen-du-Mesnil-Oger",
+  "_score": 0.15670626856847059,
+  "departement": {
+   "code": "14",
+   "nom": "Calvados"
+  }
+ },
+ {
+  "code": "76039",
+  "nom": "Les Authieux-sur-le-Port-Saint-Ouen",
+  "_score": 0.15458940591523004,
+  "departement": {
+   "code": "76",
+   "nom": "Seine-Maritime"
+  }
+ }
+]

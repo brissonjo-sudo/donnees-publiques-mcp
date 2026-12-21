@@ -1,0 +1,101 @@
+import unittest
+
+from mcp_server.outils.commune import ALERTE_DGF, commune
+from tests.outillage import Base, fixture, refus
+
+
+class Commune(Base):
+    def setUp(self):
+        super().setUp()
+        self.routes = {
+            "communes/93070?": "geo_93070",
+            "communes/75056?": "geo_75056",
+            "communes/97611?": "geo_97611",
+            "communes?nom=": "geo_saint_ouen",
+            "GEO=COM-93070": "melodi_ref_93070",
+            "GEO=COM-75056": "melodi_ref_75056",
+            "GEO=COM-97611": "melodi_ref_97611",
+        }
+
+    def test_deux_millesimes_dates(self):
+        r = self.lire(commune(code="93070"))
+        vigueur, avenir = r["donnees"]["populations"]
+        self.assertEqual(
+            (vigueur["millesime"], vigueur["municipale"], vigueur["totale"], vigueur["statut"]),
+            ("2023", 53615, 53747, "en vigueur"),
+        )
+        self.assertEqual(
+            (avenir["millesime"], avenir["municipale"], avenir["totale"], avenir["vigueur"]),
+            ("2025", 58020, 58149, "2027-01-01"),
+        )
+        self.assertEqual(r["millesime"], "2023")
+        self.assertIn(ALERTE_DGF, r["alertes"])
+        self.assertTrue(any("1er janvier 2027" in a for a in r["alertes"]))
+
+    def test_nom_exact(self):
+        r = self.lire(commune(nom="saint ouen sur seine"))
+        self.assertEqual(r["donnees"]["code"], "93070")
+
+    def test_homonymes_sans_choix(self):
+        r = self.lire(commune(nom="Saint-Ouen"))
+        codes = [c["code"] for c in r["donnees"]["communes"]]
+        self.assertIn("41226", codes)
+        self.assertIn("80711", codes)
+        self.assertNotIn("93070", codes)
+        self.assertFalse(any("GEO=" in a for a in self.appels))
+
+    def test_paris_additionne_les_arrondissements(self):
+        r = self.lire(commune(code="75056"))
+        self.assertEqual(r["donnees"]["populations"][0]["totale"], 2119412)
+
+    def test_territoire_non_couvert(self):
+        r = self.lire(commune(code="97611"))
+        self.assertIsNone(r["millesime"])
+        self.assertIsNone(r["donnees"]["populations"][0]["millesime"])
+
+    def test_code_inconnu(self):
+        self.routes = {"communes/99999?": refus(404)}
+        self.assertFalse(self.lire(commune(code="99999"))["donnees"]["trouve"])
+
+    def test_entrees_refusees_sans_appel(self):
+        for arguments in ({}, {"code": "934000"}, {"code": "93/70"}, {"nom": "x", "departement": "abc"}):
+            with self.subTest(arguments), self.assertRaises(ValueError):
+                commune(**arguments)
+        self.assertEqual(self.appels, [])
+
+
+class Apres2027(Commune.__bases__[0]):
+    JOUR = "2027-01-02"
+
+    def test_un_seul_millesime_en_vigueur(self):
+        self.routes = {"communes/93070?": "geo_93070", "GEO=COM-93070": "melodi_ref_93070"}
+        r = self.lire(commune(code="93070"))
+        self.assertEqual(r["millesime"], "2025")
+        self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]], [58020])
+
+
+class MillesimeInconnu(Base):
+    JOUR = "2028-01-02"
+
+    def test_ne_pretend_pas_savoir_ce_qui_est_en_vigueur(self):
+        futur = fixture("melodi_ref_93070")
+        for observation in futur["observations"]:
+            observation["dimensions"]["TIME_PERIOD"] = "2026"
+        historique = fixture("melodi_ref_93070")
+        historique["observations"] = [
+            {"dimensions": {"TIME_PERIOD": "2025", "POPREF_MEASURE": "PMUN"},
+             "measures": {"OBS_VALUE_NIVEAU": {"value": 58020.0}}}
+        ]
+        self.routes = {
+            "communes/93070?": "geo_93070",
+            "DS_POPULATIONS_REFERENCE": futur,
+            "DS_POPULATIONS_HISTORIQUES": historique,
+        }
+        r = self.lire(commune(code="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "à confirmer")
+        self.assertIsNone(r["donnees"]["populations"][1]["vigueur"])
+
+
+if __name__ == "__main__":
+    unittest.main()

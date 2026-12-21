@@ -1,4 +1,64 @@
 # donnees-publiques-mcp
 
-Serveur MCP en lecture seule sur des données publiques (communes, entreprises,
-statistiques locales). En construction.
+Serveur MCP en **lecture seule** sur des données publiques françaises. Sans clé, sans
+compte, sans authentification. Aucune donnée d'utilisateur conservée.
+
+## Outils
+
+| Outil | Rôle | Source |
+|---|---|---|
+| `commune` | Code INSEE, SIREN, EPCI, département, région, codes postaux, populations municipale et totale datées | API Découpage administratif, API Melodi (Insee) |
+| `entreprise` | État d'une unité légale ou d'un établissement, par SIREN, SIRET ou dénomination | API Recherche d'entreprises (données Sirene) |
+| `statistique_locale` | Catalogue, dimensions puis valeurs des statistiques locales de l'Insee | API Melodi |
+
+Chaque réponse porte la même structure (`donnees`, `source`, `millesime`,
+`interroge_le`, `alertes`, `personne_physique`) et tient en moins de 1 500 caractères.
+
+## Limites à connaître
+
+- **Des données, pas des règles.** Un seuil, une obligation ou un délai se vérifie sur
+  Légifrance.
+- **Population.** Deux millésimes peuvent coexister : celui en vigueur et le dernier
+  publié. La population DGF (DGCL) est différente. Le code général des collectivités
+  territoriales retient en principe la population totale (article R. 2151-2, avec des
+  exceptions).
+- **Territoires sans millésime** : Mayotte, les autres collectivités d'outre-mer non
+  couvertes par Melodi et les communes plus récentes que le découpage du millésime.
+- **Entreprises non diffusibles** : absentes de la source. Le masquage d'une unité à
+  diffusion partielle n'a pas pu être observé sur un cas réel.
+- **Non couvert** : base Sirene complète, délinquance (SSMSI), marchés publics (DECP,
+  lot ultérieur).
+- **Premier appel lent** si l'hébergement met le service en veille (offre gratuite de
+  Render) : compter jusqu'à une minute.
+
+## Lancer
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements-mcp.txt
+.venv\Scripts\python -m mcp_server.server                              # stdio
+.venv\Scripts\python -m mcp_server.server --transport streamable-http  # /mcp et /health
+```
+
+`MCP_HOST`, `PORT` et `MCP_LOG_LEVEL` : voir `.env.example`.
+
+## Tester
+
+```powershell
+.venv\Scripts\python -m unittest discover -s tests -t .   # hors réseau
+.venv\Scripts\python -m tests.sonde http://127.0.0.1:8000/mcp  # vrais appels
+```
+
+## Entretien annuel (décembre)
+
+À la publication des populations de référence par l'Insee : ajouter le millésime dans
+`mcp_server/populations.py` (entrée en vigueur, géographie, décret) et, si possible, le
+fichier `mcp_server/data/populations_<millésime>.csv`. Sans cette ligne, le serveur
+signale que la date d'entrée en vigueur est inconnue et ne prétend pas savoir quel
+millésime s'applique.
+
+## Licence
+
+[EUPL 1.2](LICENSE) ([version française](LICENCE.fr.txt)). Données embarquées :
+[`mcp_server/data/PROVENANCE.md`](mcp_server/data/PROVENANCE.md). Données interrogées :
+Licence Ouverte 2.0, source Insee et producteurs de chaque API.

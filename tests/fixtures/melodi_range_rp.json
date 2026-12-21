@@ -1,0 +1,274 @@
+{
+ "code": "DS_RP_POPULATION_PRINC",
+ "label": {
+  "en": "Population – Main indicators",
+  "fr": "Évolution et structure de la population - Principaux indicateurs (dossier complet)"
+ },
+ "range": [
+  {
+   "concept": {
+    "code": "OBS_STATUS",
+    "label": {
+     "en": "Observation status",
+     "fr": "Statut de l'observation"
+    }
+   },
+   "type": "modalites",
+   "values": [
+    {
+     "code": "K",
+     "label": {
+      "en": "Data included in another category",
+      "fr": "Données inclues dans une autre catégorie"
+     }
+    },
+    {
+     "code": "A",
+     "label": {
+      "en": "Normal",
+      "fr": "Normale"
+     }
+    },
+    {
+     "code": "W",
+     "label": {
+      "en": "Includes data from another category",
+      "fr": "Inclut les données d’une autre catégorie"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "GEO",
+    "label": {
+     "en": "Geography",
+     "fr": "Géographie"
+    }
+   },
+   "type": "geo",
+   "values": [
+    {
+     "code": "783",
+     "id": "2026-ARR-783",
+     "iri": "http://id.insee.fr/geo/arrondissement/c4d36a67-4ca1-4932-b585-d8f0c0f5721b",
+     "label": {
+      "fr": "Saint-Germain-en-Laye"
+     },
+     "type": {
+      "code": "ARR",
+      "en": "District",
+      "fr": "Arrondissement"
+     }
+    },
+    {
+     "code": "791",
+     "id": "2026-ARR-791",
+     "iri": "http://id.insee.fr/geo/arrondissement/62f3a762-7977-4e1a-bc1c-ba17634b5b2a",
+     "label": {
+      "fr": "Bressuire"
+     },
+     "type": {
+      "code": "ARR",
+      "en": "District",
+      "fr": "Arrondissement"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "SEX",
+    "label": {
+     "en": "Sex",
+     "fr": "Sexe"
+    }
+   },
+   "type": "modalites",
+   "values": [
+    {
+     "code": "F",
+     "label": {
+      "en": "Female",
+      "fr": "Femme"
+     }
+    },
+    {
+     "code": "M",
+     "label": {
+      "en": "Male",
+      "fr": "Homme"
+     }
+    },
+    {
+     "code": "_T",
+     "label": {
+      "en": "Total",
+      "fr": "Total"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "FREQ",
+    "label": {
+     "en": "Frequency",
+     "fr": "Fréquence"
+    }
+   },
+   "type": "modalites",
+   "values": [
+    {
+     "code": "A",
+     "iri": "A",
+     "label": {
+      "en": "Annual",
+      "fr": "Annuel"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "TIME_PERIOD",
+    "label": {
+     "en": "Time period",
+     "fr": "Période temporelle"
+    }
+   },
+   "type": "date",
+   "values": [
+    {
+     "code": "2017",
+     "label": {
+      "en": "2017",
+      "fr": "2017"
+     }
+    },
+    {
+     "code": "2023",
+     "label": {
+      "en": "2023",
+      "fr": "2023"
+     }
+    },
+    {
+     "code": "2012",
+     "label": {
+      "en": "2012",
+      "fr": "2012"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "RP_MEASURE",
+    "label": {
+     "en": "Census measure",
+     "fr": "Mesure du recensement "
+    }
+   },
+   "type": "modalites",
+   "values": [
+    {
+     "code": "POP",
+     "label": {
+      "en": "Population",
+      "fr": "Population"
+     }
+    }
+   ]
+  },
+  {
+   "concept": {
+    "code": "AGE",
+    "label": {
+     "en": "Age",
+     "fr": "Âge"
+    }
+   },
+   "type": "modalites",
+   "values": [
+    {
+     "code": "Y_GE80",
+     "label": {
+      "en": "80 years old or older",
+      "fr": "80 ans ou plus"
+     }
+    },
+    {
+     "code": "Y_LT15",
+     "label": {
+      "en": "Under 15 years old",
+      "fr": "Moins de 15 ans"
+     }
+    },
+    {
+     "code": "Y20T64",
+     "label": {
+      "en": "From 20 to 64 years",
+      "fr": "De 20 à 64 ans"
+     }
+    },
+    {
+     "code": "Y55T64",
+     "label": {
+      "en": "From 55 to 64 years",
+      "fr": "De 55 à 64 ans"
+     }
+    },
+    {
+     "code": "Y_LT20",
+     "label": {
+      "en": "Under 20 years old",
+      "fr": "Moins de 20 ans"
+     }
+    },
+    {
+     "code": "Y25T39",
+     "label": {
+      "en": "From 25 to 39 years",
+      "fr": "De 25 à 39 ans"
+     }
+    },
+    {
+     "code": "Y40T54",
+     "label": {
+      "en": "From 40 to 54 years",
+      "fr": "De 40 à 54 ans"
+     }
+    },
+    {
+     "code": "Y_GE65",
+     "label": {
+      "en": "65 years old or older",
+      "fr": "65 ans ou plus"
+     }
+    },
+    {
+     "code": "Y15T24",
+     "label": {
+      "en": "From 15 to 24 years",
+      "fr": "De 15 à 24 ans"
+     }
+    },
+    {
+     "code": "Y65T79",
+     "label": {
+      "en": "From 65 to 79 years",
+      "fr": "De 65 à 79 ans"
+     }
+    },
+    {
+     "code": "_T",
+     "label": {
+      "en": "Total",
+      "fr": "Total"
+     }
+    }
+   ]
+  }
+ ]
+}

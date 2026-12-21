@@ -37,7 +37,12 @@ READ_ONLY = ToolAnnotations(
 #: Un appel d'outil tient en quelques centaines d'octets.
 CORPS_MAX = 64 * 1024
 
-server = MCPServer("Données publiques", instructions=INSTRUCTIONS, version=VERSION)
+#: WARNING par défaut : le niveau INFO journalise les adresses des clients.
+NIVEAU_JOURNAL = os.environ.get("MCP_LOG_LEVEL", "WARNING").upper()
+
+server = MCPServer(
+    "Données publiques", instructions=INSTRUCTIONS, version=VERSION, log_level=NIVEAU_JOURNAL
+)
 
 
 def _appeler(fonction: Callable[..., str], *args: object) -> str:
@@ -113,7 +118,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Serveur MCP données publiques (lecture seule)")
     parser.add_argument("--transport", choices=("stdio", "streamable-http"), default="stdio")
     args = parser.parse_args()
-    logging.basicConfig(level=os.environ.get("MCP_LOG_LEVEL", "WARNING"), stream=sys.stderr)
+    logging.basicConfig(level=NIVEAU_JOURNAL, stream=sys.stderr)
     if args.transport == "stdio":
         server.run(transport="stdio")
         return
