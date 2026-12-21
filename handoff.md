@@ -7,7 +7,8 @@ Cahier des charges : `docs/passation-2026-12-21.md`.
 
 ## 2. État actuel
 Lots L0 à L4 écrits, relus et publiés en PR empilées 1 à 5 sur
-`brissonjo-sudo/donnees-publiques-mcp`, aucune fusionnée. Tests verts en local. Blocage :
+`brissonjo-sudo/donnees-publiques-mcp`, aucune fusionnée. Tests verts en local, et dans l'image
+Docker (construite et sondée le 21/12/2026). Blocage :
 GitHub Actions ne démarre pas (facturation du compte), donc `checks` ne peut pas passer.
 L5 (Render) attend l'accord de Jo ; L6 attend L5.
 
@@ -22,7 +23,6 @@ Jo). `decp-mcp` non modifié.
 ## 5. Tentatives ratées
 - Push vers le premier dépôt : format SHA-256, incompatible avec le dépôt local.
 - Diffusion partielle : aucune unité au statut `P` obtenue de l'API entreprises.
-- Image Docker : Docker Desktop non démarré sur le poste.
 
 ## 6. Prochaines étapes précises
 1. Jo règle la facturation GitHub, puis relancer les tâches en échec et fusionner les PR

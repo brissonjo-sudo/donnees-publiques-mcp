@@ -53,3 +53,6 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
   corrigés (résultat Melodi tronqué sans page annoncée, file unique des gros fichiers,
   commune absente du fichier authentifié). 49 tests verts, sonde locale correcte.
 - Graphe de code et vault Obsidian générés en local (`graphify-out/`, non versionné).
+- Image Docker construite et essayée le 21/12/2026 : conteneur sain, utilisateur non
+  privilégié, sonde des trois outils correcte, 49 tests verts dans l'image (Python 3.15,
+  sans réseau). Python 3.12, celui de l'intégration continue, reste non vérifié.
