@@ -27,9 +27,9 @@ les valeurs du fichier n'ont pas été comparées à celles du décret.
 
 ## Champ `origine` des réponses
 
-| Code | Valeur tirée de | Chiffre du décret |
+| Code | Valeur tirée de | Rattachée à un décret |
 |---|---|---|
-| `fichier_2023` | le fichier embarqué | oui, voir la réserve ci-dessus |
+| `fichier_2023` | le fichier embarqué | oui, valeurs non comparées au texte |
 | `melodi_reference` | API Melodi, populations de référence | selon `authentification` |
 | `melodi_historique` | API Melodi, série recalculée en géographie récente | non |
 | `api_decoupage` | API Découpage administratif, sans millésime | non |

@@ -145,6 +145,37 @@ class Apres2027(Commune.__bases__[0]):
         self.assertIn("melodi/data", r["source"]["url"])
 
 
+class SourceEnRetard(Base):
+    """Après le 1er janvier 2027, Melodi ne renvoie encore que le millésime 2023."""
+
+    JOUR = "2027-01-02"
+
+    def routes_avec(self, historique: list[dict]):
+        ancien = fixture("melodi_ref_93070")
+        for observation in ancien["observations"]:
+            observation["dimensions"]["TIME_PERIOD"] = "2023"
+        self.routes = {
+            "communes/93070?": "geo_93070",
+            "DS_POPULATIONS_REFERENCE": ancien,
+            "DS_POPULATIONS_HISTORIQUES": {"observations": historique},
+        }
+
+    def test_historique_seul_jamais_en_vigueur_ni_a_venir(self):
+        self.routes_avec([{"dimensions": {"TIME_PERIOD": "2025", "POPREF_MEASURE": "PMUN"},
+                           "measures": {"OBS_VALUE_NIVEAU": {"value": 58020.0}}}])
+        r = self.lire(commune(code="93070"))
+        statuts = [p["statut"] for p in r["donnees"]["populations"]]
+        self.assertEqual(statuts, ["recalculée, non authentifiée", "ancienne"])
+        self.assertTrue(any("Source en retard" in a for a in r["alertes"]), r["alertes"])
+        self.assertFalse(any("n'entre en vigueur" in a for a in r["alertes"]))
+
+    def test_sans_valeur_en_vigueur_pas_de_millesime(self):
+        self.routes_avec([])
+        r = self.lire(commune(code="93070"))
+        self.assertIsNone(r["millesime"])
+        self.assertEqual([p["statut"] for p in r["donnees"]["populations"]], ["ancienne"])
+
+
 class MillesimeInconnu(Base):
     JOUR = "2028-01-02"
 

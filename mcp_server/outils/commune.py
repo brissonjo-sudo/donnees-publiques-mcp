@@ -33,18 +33,13 @@ def _date_fr(jour: date) -> str:
     return f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]} {jour.year}"
 
 
-#: Copie datagouv des populations Insee, au commit dont le fichier embarqué est tiré.
-URL_FICHIER = ("https://github.com/datagouv/decoupage-administratif/blob/f50febe/"
-               "sources/donnees_communes.csv")
-
-
 def _source(code: str, origines: list[str]) -> dict[str, str]:
     """Le service cite toutes les origines ; l'adresse suit la première population."""
     origine = origines[0]
     noms = ["Copie datagouv" if o.startswith("fichier_") else "API Melodi" for o in origines]
     service = " ; ".join([*dict.fromkeys(noms), "API Découpage administratif"])
     if origine.startswith("fichier_"):
-        url = URL_FICHIER
+        url = populations.MILLESIMES[origine.removeprefix("fichier_")]["url_fichier"]
     else:
         jeu = melodi.JEU_HISTORIQUE if origine == "melodi_historique" else melodi.JEU_REFERENCE
         url = f"{melodi.BASE}/data/{jeu}?GEO={_geo_melodi(code)}"
@@ -63,8 +58,8 @@ def _entree(statut: str, millesime: str | None, municipale: int | None, totale: 
             origine: str) -> dict[str, Any]:
     """`origine` : melodi_reference, melodi_historique, fichier_<millésime> ou api_decoupage.
 
-    Seuls le dernier publié et le fichier portent le chiffre du décret : la série
-    historique est recalculée par l'Insee.
+    Seuls le dernier publié et le fichier se rattachent à un décret (sans comparaison au
+    texte) : la série historique est recalculée par l'Insee.
     """
     connu = populations.MILLESIMES.get(millesime or "")
     officiel = origine == "melodi_reference" or origine.startswith("fichier_")
@@ -102,7 +97,9 @@ def calculer_populations(
     vigueur = populations.millesime_en_vigueur(jour)
     alertes: list[str] = []
     entrees: list[dict] = []
-    inconnu = millesime_publie not in populations.MILLESIMES
+    # Un dernier publié antérieur à celui en vigueur trahit une source en retard.
+    retard = bool(vigueur) and millesime_publie < vigueur
+    inconnu = not retard and millesime_publie not in populations.MILLESIMES
 
     if millesime_publie == vigueur:
         entrees.append(_entree("en vigueur", millesime_publie, publie["municipale"],
@@ -128,8 +125,10 @@ def calculer_populations(
         else:
             municipale = melodi.population_historique(_geo_melodi(code), vigueur)
             if municipale is not None:
-                # Un fichier existe et la commune n'y est pas : créée depuis, ou territoire
-                # absent du fichier (Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon).
+                # Série recalculée : jamais « en vigueur ». Si un fichier existe et que la
+                # commune n'y est pas (créée depuis, ou territoire absent du fichier :
+                # Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon), pas de millésime.
+                statut = "à confirmer" if inconnu else "recalculée, non authentifiée"
                 if populations.MILLESIMES[vigueur]["fichier"]:
                     statut, inconnu = "recalculée, non authentifiée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
@@ -139,6 +138,14 @@ def calculer_populations(
                 inconnu = True
                 alertes.append(f"Millésime {vigueur} introuvable pour cette commune (créée ou "
                                "modifiée depuis).")
+
+    if retard:
+        alertes.append(f"Source en retard : dernier millésime reçu {millesime_publie}, antérieur "
+                       f"au {vigueur} attendu en vigueur. Réessayer plus tard.")
+        entrees.append(_entree("ancienne", millesime_publie, publie["municipale"],
+                               publie["totale"], "melodi_reference"))
+        trouve = entrees[0]["millesime"] == vigueur
+        return entrees, vigueur if trouve and not inconnu else None, alertes
 
     connu = populations.MILLESIMES.get(millesime_publie)
     if connu:

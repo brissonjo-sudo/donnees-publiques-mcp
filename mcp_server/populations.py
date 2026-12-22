@@ -27,6 +27,8 @@ MILLESIMES: dict[str, dict] = {
         "geographie": "2025-01-01",
         "authentification": "décret n° 2025-1362 du 26 décembre 2025, valeurs non comparées",
         "fichier": "populations_2023.csv",
+        "url_fichier": ("https://github.com/datagouv/decoupage-administratif/blob/f50febe/"
+                        "sources/donnees_communes.csv"),
     },
     "2025": {
         # Page Insee du catalogue Melodi : « entrent en vigueur au 1er janvier 2027 ».
