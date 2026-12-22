@@ -42,7 +42,10 @@ soit environ 350 Mo, hors interpréteur et cache. C'est une estimation, non épr
 
 Mesure faite avec ces plafonds : conteneur limité à 512 Mo, cinq appels réels simultanés
 dont trois listes de modalités, pic à 212 Mo, pas d'arrêt pour mémoire.
-La mémoire réellement offerte par Render reste à vérifier au lot L5.
+Sur le service Render (offre gratuite, 22/12/2026) : cinq appels simultanés, dont quatre
+listes de modalités, ont répondu en 0,7 à 5,9 s, certains sans doute depuis le cache. Aucun
+redémarrage n'apparaît dans les événements. Le pic de mémoire n'y est pas mesurable : les
+métriques applicatives demandent une offre payante.
 
 Un appel garde son jeton pendant les attentes et les reprises : huit appels lents suffisent
 à faire répondre « service occupé » aux suivants. C'est le prix du plafond.

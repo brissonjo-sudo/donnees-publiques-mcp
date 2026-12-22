@@ -8,8 +8,9 @@
   dépassement du plafond (256 entrées, 8 Mo) ou au redémarrage.
 - **Aucun compte, aucune clé, aucun identifiant d'utilisateur.**
 - **Journaux** : hôte, chemin, code d'erreur et pseudonyme salé de la requête. Jamais de
-  SIREN ni de SIRET en clair, jamais de réponse. L'hébergeur journalise de son côté les
-  connexions (adresse IP, date).
+  SIREN ni de SIRET en clair, jamais de réponse.
+- **Hébergeur** : Render, région de Francfort. Il journalise de son côté les connexions
+  (adresse IP, date).
 - **Destinataires** : la saisie (nom de commune, SIREN, SIRET, dénomination) est
   transmise à l'API publique correspondante (Etalab, DINUM ou Insee).
 - **Personnes physiques** : un entrepreneur individuel est une personne physique. La

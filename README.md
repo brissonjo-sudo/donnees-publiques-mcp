@@ -51,11 +51,21 @@ python -m venv .venv
 
 ## Déployer (Render)
 
+Service en ligne : `https://donnees-publiques-mcp.onrender.com/mcp` (santé : `/health`).
+Adresse publique, sans authentification.
+
 `render.yaml` décrit le service : image Docker, offre gratuite, région Francfort, contrôle
-de santé `/health`, redéploiement seulement si les vérifications GitHub passent. Dans le
-tableau de bord Render : New, Blueprint, choisir ce dépôt et la branche, puis Apply. Aucune
-variable d'environnement ni secret à saisir. Une fois en ligne, renseigner la variable de
-dépôt `SERVICE_URL` (adresse se terminant par `/mcp`) pour activer la sonde.
+de santé `/health`, redéploiement seulement si les vérifications GitHub passent (sinon,
+déploiement manuel depuis le tableau de bord).
+
+Pour le recréer :
+
+1. Autoriser l'application GitHub de Render à accéder à ce dépôt.
+2. Dans le tableau de bord Render : New, Blueprint, choisir ce dépôt.
+3. Choisir la branche qui contient `render.yaml` (`main` est présélectionnée).
+4. Cliquer sur « Deploy Blueprint ». Aucune variable d'environnement ni secret à saisir.
+5. Renseigner la variable de dépôt `SERVICE_URL` (adresse se terminant par `/mcp`). La
+   sonde programmée ne s'exécute qu'une fois son workflow présent sur `main`.
 
 ## Entretien annuel (décembre)
 

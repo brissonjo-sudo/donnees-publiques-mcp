@@ -30,3 +30,9 @@
     (0046 au 21/12/2026).
 11. Lot L6 : ne pas mêler ce serveur à la version 1.5.5, gelée pour la mesure, sans
     arbitrage de Jo.
+
+## 22/12/2026, déploiement (demandé par Jo)
+
+12. Déployer depuis `fix/relecture` sans attendre la fusion, donc sans `checks` vert : la
+    facturation du compte GitHub bloque toujours les vérifications. Après la fusion, basculer
+    le Blueprint et le service sur `main` avant de supprimer la branche.

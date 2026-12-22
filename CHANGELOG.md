@@ -1,6 +1,6 @@
 # Historique
 
-## [0.1.0] - non publiée, non déployée
+## [0.1.0] - non publiée, déployée sur Render le 22/12/2026 depuis `fix/relecture`
 
 - Outils `commune`, `entreprise`, `statistique_locale`.
 - Populations municipale et totale datées (millésime en vigueur et dernier publié).

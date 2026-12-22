@@ -66,3 +66,11 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
   Restent tels quels, documentés : jeton gardé pendant les reprises, plafond global non
   éprouvé avec de vrais fils d'exécution par les tests, communes de Saint-Barthélemy,
   Saint-Martin et Saint-Pierre-et-Miquelon rendues « recalculée, non authentifiée ».
+
+### L5, déploiement, 22/12/2026
+
+- Session principale, en séquentiel, sans sous-agent : opérations dans le tableau de bord.
+- Service créé par Blueprint depuis `fix/relecture` (commit `f5f50e9`), offre gratuite.
+- Sonde correcte sur les trois outils en ligne ; bascule du 02/01/2027 rejouée en local avec
+  les vraies sources ; aucune ligne applicative dans les journaux Render.
+- Reste avant le lot L6 : relecture par un agent neuf de `470d20d..HEAD`, non relu.
