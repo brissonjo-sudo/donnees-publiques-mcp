@@ -1,0 +1,22 @@
+# Historique
+
+## [0.1.0] - déployée sur Render le 22/12/2026
+
+- Outils `commune`, `entreprise`, `statistique_locale`.
+- Populations municipale et totale datées (millésime en vigueur et dernier publié).
+- Garde-fous : liste fermée d'hôtes, cache en mémoire, plafond par source, journaux sans
+  numéro Sirene.
+- Tests hors réseau, intégration continue et sonde fonctionnelle.
+- Corrections de la relecture du 21/12/2026 : entrée en vigueur signalée par
+  `statistique_locale`, mémoire bornée, plafond de 1 500 caractères garanti, homonymes
+  exacts complets, changement de périmètre détecté, établissement fermé signalé.
+- Corrections après les commentaires de PR : origine et authentification de chaque
+  population, plafond global de mémoire, raccourcissements signalés, sonde sur les champs,
+  dépendances figées, notice MIT et fichier des populations reproductible.
+- Corrections de la relecture du 22/12/2026, déployées le jour même : données gardées quand la source
+  Insee est en retard, millésime en vigueur nommé quand la population est recalculée,
+  cessation à venir signalée, alertes imposées (population DGF, personne physique) jamais
+  raccourcies, recherche par nom qui ne se vide plus en présence d'une unité à diffusion
+  partielle, `personne_physique` réservé à la catégorie 1000 ou à une catégorie masquée.
+- Diffusion partielle : indicateur `diffusion_partielle` et cadrage `dpo-ct` dans l'alerte.
+  Déploiement Render manuel.

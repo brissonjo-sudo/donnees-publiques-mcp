@@ -1,0 +1,21 @@
+{
+ "code": "93070",
+ "nom": "Saint-Ouen-sur-Seine",
+ "siren": "219300704",
+ "codesPostaux": [
+  "93400"
+ ],
+ "population": 53615,
+ "epci": {
+  "code": "200054781",
+  "nom": "Métropole du Grand Paris"
+ },
+ "departement": {
+  "code": "93",
+  "nom": "Seine-Saint-Denis"
+ },
+ "region": {
+  "code": "11",
+  "nom": "Île-de-France"
+ }
+}

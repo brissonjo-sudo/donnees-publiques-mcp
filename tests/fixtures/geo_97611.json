@@ -1,0 +1,22 @@
+{
+ "code": "97611",
+ "nom": "Mamoudzou",
+ "siren": "200008837",
+ "codesPostaux": [
+  "97600",
+  "97605"
+ ],
+ "population": 71437,
+ "epci": {
+  "code": "200060457",
+  "nom": "CA de Dembeni / Mamoudzou"
+ },
+ "departement": {
+  "code": "976",
+  "nom": "Mayotte"
+ },
+ "region": {
+  "code": "06",
+  "nom": "Mayotte"
+ }
+}

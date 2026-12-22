@@ -1,0 +1,5 @@
+**
+!mcp_server/**
+!requirements-mcp.txt
+!constraints-mcp.txt
+**/__pycache__

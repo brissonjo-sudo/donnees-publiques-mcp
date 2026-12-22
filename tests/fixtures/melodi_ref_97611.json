@@ -1,0 +1,24 @@
+{
+ "observations": [],
+ "identifier": "DS_POPULATIONS_REFERENCE",
+ "paging": {
+  "first": "https://api.insee.fr/melodi/data/DS_POPULATIONS_REFERENCE?GEO=COM-97611&maxResult=1000&page=1"
+ },
+ "publisher": {
+  "id": "INSEE",
+  "label": [
+   {
+    "content": "Institut national de la statistique et des etudes economiques (INSEE)",
+    "lang": "fr"
+   },
+   {
+    "content": "National Institute of Statistics and Economic Studies",
+    "lang": "en"
+   }
+  ]
+ },
+ "title": {
+  "en": "Reference populations ",
+  "fr": "Populations de référence"
+ }
+}

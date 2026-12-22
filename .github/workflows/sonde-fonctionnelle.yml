@@ -1,0 +1,32 @@
+name: Sonde fonctionnelle
+
+# Appelle réellement les trois outils du service déployé. Aucun secret : les sources
+# sont publiques. Sans la variable de dépôt SERVICE_URL (service non déployé), la
+# sonde ne fait rien.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonde-fonctionnelle
+  cancel-in-progress: false
+
+jobs:
+  sonde:
+    if: vars.SERVICE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+      - run: python -m pip install -r requirements-mcp.txt -c constraints-mcp.txt
+      - name: Sonder les outils
+        env:
+          SERVICE_URL: ${{ vars.SERVICE_URL }}
+        run: python -m tests.sonde "$SERVICE_URL"
