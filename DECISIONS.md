@@ -48,3 +48,6 @@
     passation, à confirmer par Jo dans l'ADR 0047.
 15. L'ADR 0047 garde le statut « proposée » : hébergement, cadrage `dpo-ct`, harnais et cas
     de mesure sont à trancher par Jo.
+16. Quota gratuit de Render : Jo choisit de mettre en pause le ping de
+    `droit-francais-skill` plutôt qu'une offre payante. Ce service se réveillera donc en
+    environ 30 secondes.
