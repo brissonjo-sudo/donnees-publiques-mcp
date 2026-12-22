@@ -132,17 +132,17 @@ def calculer_populations(
                 if populations.MILLESIMES[vigueur]["fichier"]:
                     statut, inconnu = "recalculée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
-                prefixe = "" if inconnu else f"Le millésime en vigueur est {vigueur}. "
-                alertes.append(f"{prefixe}Population {vigueur} recalculée par l'Insee en géographie "
-                               "récente, non authentifiée ; population totale non disponible.")
+                prefixe = "" if inconnu else f"Millésime en vigueur : {vigueur}. "
+                alertes.append(f"{prefixe}Population recalculée par l'Insee (géographie récente), "
+                               "non authentifiée ; totale non disponible.")
             else:
                 inconnu = True
                 cause = "" if retard else " pour cette commune (créée ou modifiée depuis)"
                 alertes.append(f"Millésime {vigueur} introuvable{cause}.")
 
     if retard:
-        alertes.append(f"Source en retard : dernier millésime reçu {millesime_publie}, {vigueur} "
-                       "attendu. Réessayer demain (cache de 24 heures).")
+        alertes.append(f"Source en retard : dernier millésime reçu {millesime_publie}. "
+                       "Réessayer demain.")
         entrees.append(_entree("ancienne", millesime_publie, publie["municipale"],
                                publie["totale"], "melodi_reference"))
         trouve = entrees[0]["millesime"] == vigueur
@@ -232,4 +232,5 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
         alertes.append("Aucun EPCI renseigné pour cette commune.")
     alertes.append(ALERTE_DGF)
     alertes.append(ALERTE_TOTALE)
-    return contrat.reponse(donnees, origine, millesime=millesime, alertes=alertes)
+    return contrat.reponse(donnees, origine, millesime=millesime, alertes=alertes,
+                           imposees=(ALERTE_DGF,))

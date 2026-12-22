@@ -169,7 +169,7 @@ class SourceEnRetard(Base):
         self.assertTrue(any("Source en retard" in a for a in r["alertes"]), r["alertes"])
         self.assertFalse(any("n'entre en vigueur" in a for a in r["alertes"]))
         self.assertEqual(r["millesime"], "2025")
-        self.assertTrue(any("en vigueur est 2025" in a and "non authentifiée" in a
+        self.assertTrue(any("en vigueur : 2025" in a and "non authentifiée" in a
                             for a in r["alertes"]), r["alertes"])
 
     def test_source_en_retard_garde_les_donnees_d_une_fiche_longue(self):
@@ -183,6 +183,7 @@ class SourceEnRetard(Base):
         texte = commune(code="93070")
         r = self.lire(texte)
         self.assertLessEqual(len(texte), 1500)
+        self.assertIn(ALERTE_DGF, r["alertes"])
         self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]][0], 58020)
         self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée")
 

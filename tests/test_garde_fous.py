@@ -98,6 +98,15 @@ class GardeFous(Base):
         self.assertIsNone(r["donnees"])
         self.assertEqual(len(r["alertes"]), 7)
 
+    def test_phrase_imposee_jamais_raccourcie(self):
+        imposee = "I" * 140
+        for donnees in ({}, [1] * 2000):
+            with self.subTest(donnees=bool(donnees)):
+                r = self.lire(contrat.reponse(
+                    donnees, contrat.source("p", "s", "u"), millesime="2023",
+                    alertes=["y" * 500] * 3 + [imposee], imposees=(imposee,)))
+                self.assertIn(imposee, r["alertes"])
+
     def test_plafond_garanti_meme_avec_des_alertes_demesurees(self):
         texte = contrat.reponse({}, contrat.source("p" * 3000, "s", "u"),
                                 alertes=["z" * 500] * 100)

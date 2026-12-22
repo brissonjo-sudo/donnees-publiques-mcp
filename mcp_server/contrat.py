@@ -13,7 +13,7 @@ TAILLE_MAX = 1500
 #: Longueurs de chaîne essayées, dans l'ordre, pour tenir sous le plafond.
 COUPES = (None, 90, 60, 40, 25)
 #: Puis longueurs d'alerte essayées avant de renoncer aux données.
-COUPES_ALERTES = (120, 90)
+COUPES_ALERTES = (120, 90, 60)
 RACCOURCI = "Textes raccourcis (…) pour tenir dans la limite."
 TROP_LONGUE = "Réponse trop longue, données retirées : préciser la demande."
 FUSEAU = ZoneInfo("Europe/Paris")
@@ -53,6 +53,11 @@ def _couper(valeur: Any, longueur: int | None) -> Any:
     return valeur
 
 
+def _couper_alertes(notes: list[str], longueur: int | None, imposees: tuple[str, ...]) -> list[str]:
+    """Une phrase imposée est rendue mot pour mot : tronquée, elle perdrait sa mise en garde."""
+    return [n if n in imposees else _couper(n, longueur) for n in notes]
+
+
 def reponse(
     donnees: Any,
     origine: dict[str, str],
@@ -60,12 +65,13 @@ def reponse(
     millesime: str | None = None,
     alertes: list[str] | None = None,
     personne_physique: bool = False,
+    imposees: tuple[str, ...] = (),
 ) -> str:
     """JSON compact, jamais plus long que `TAILLE_MAX`.
 
     Si nécessaire, les chaînes des données sont raccourcies, puis les alertes, et une
     alerte le dit ; en dernier recours les données sont retirées, les alertes raccourcies
-    mais conservées.
+    mais conservées. Les alertes `imposees` ne sont jamais raccourcies.
     """
     instant = _PLUS_ANCIENNE.get() or maintenant()
     notes = list(alertes or [])
@@ -86,7 +92,7 @@ def reponse(
 
     # Des alertes raccourcies valent mieux que des données perdues.
     for longueur in COUPES_ALERTES:
-        enveloppe["alertes"] = _couper(notes, longueur) + [RACCOURCI]
+        enveloppe["alertes"] = _couper_alertes(notes, longueur, imposees) + [RACCOURCI]
         texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
             return texte
@@ -94,7 +100,7 @@ def reponse(
     enveloppe["donnees"] = None
     enveloppe["source"] = {**origine, "url": origine["url"].split("?")[0]}
     for longueur in COUPES:
-        enveloppe["alertes"] = [TROP_LONGUE] + _couper(notes, longueur)
+        enveloppe["alertes"] = [TROP_LONGUE] + _couper_alertes(notes, longueur, imposees)
         texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
             return texte

@@ -21,6 +21,7 @@ ALERTE_DIFFUSION = (
     "Diffusion partielle : informations masquées à la demande de l'intéressé, ne pas tenter de "
     "les reconstituer. Masquage non confirmé sur un cas réel."
 )
+IMPOSEES = (ALERTE_PERSONNE, ALERTE_DIFFUSION)
 ALERTE_ABSENT = "Introuvable. Les entreprises non diffusibles ne sont pas accessibles."
 ETATS = {"A": "actif", "C": "cessé"}
 ETATS_ETABLISSEMENT = {"A": "ouvert", "F": "fermé"}
@@ -127,7 +128,8 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
         alertes.append(ALERTE_DIFFUSION)
     maj = (unite.get("date_mise_a_jour_insee") or "")[:10]
     alertes.append(f"Pas de millésime : données Sirene, fiche mise à jour par l'Insee le {maj or 'date inconnue'}.")
-    return contrat.reponse(donnees, _source(url), alertes=alertes, personne_physique=personne)
+    return contrat.reponse(donnees, _source(url), alertes=alertes, personne_physique=personne,
+                            imposees=IMPOSEES)
 
 
 def _par_nom(nom: str) -> str:
@@ -154,7 +156,7 @@ def _par_nom(nom: str) -> str:
                    "Vérifier par SIREN avant de conclure." if resultats else ALERTE_ABSENT)
     alertes.append("Pas de millésime.")
     return contrat.reponse({"resultats": resultats}, _source(url), alertes=alertes,
-                           personne_physique=personne)
+                           personne_physique=personne, imposees=IMPOSEES)
 
 
 def entreprise(recherche: str) -> str:
