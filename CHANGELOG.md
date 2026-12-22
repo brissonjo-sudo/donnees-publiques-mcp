@@ -13,7 +13,7 @@
 - Corrections après les commentaires de PR : origine et authentification de chaque
   population, plafond global de mémoire, raccourcissements signalés, sonde sur les champs,
   dépendances figées, notice MIT et fichier des populations reproductible.
-- Corrections de la relecture du 22/12/2026, non déployées : données gardées quand la source
+- Corrections de la relecture du 22/12/2026, déployées le jour même : données gardées quand la source
   Insee est en retard, millésime en vigueur nommé quand la population est recalculée,
   cessation à venir signalée, alertes imposées (population DGF, personne physique) jamais
   raccourcies, recherche par nom qui ne se vide plus en présence d'une unité à diffusion
