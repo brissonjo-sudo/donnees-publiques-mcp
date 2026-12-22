@@ -74,3 +74,16 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
 - Sonde correcte sur les trois outils en ligne ; bascule du 02/01/2027 rejouée en local avec
   les vraies sources ; aucune ligne applicative dans les journaux Render.
 - Reste avant le lot L6 : relecture par un agent neuf de `470d20d..HEAD`, non relu.
+
+### L6, 22/12/2026
+
+- Parallélisation : relecture du serveur par un agent neuf (Opus) pendant l'écriture des
+  consignes ; délais de connexion des clients cherchés par un second agent. Le reste en
+  séquentiel, dans la session principale : l'ADR, les manifestes et les consignes se citent.
+- Isolation : un clone par dépôt dans le dossier temporaire, une branche par dépôt.
+- Relecture de `470d20d..fd17c9e` : rien de bloquant. Huit points corrigés dans `cf06879`,
+  dont la perte des données quand la source Insee est en retard. Contrôle par simulation
+  des 35 014 communes à cinq dates : aucune réponse vide. 65 tests verts. Ce correctif n'a
+  pas été relu par un agent neuf.
+- Plugin : 708 tests verts (barrière exclue), `check_sync.py` conforme.
+- Réveil du service mesuré une fois : 28,7 s, puis 0,1 s.

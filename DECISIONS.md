@@ -27,7 +27,7 @@
    `authentification: null` et le signale.
 10. Lot L6 : la passation réserve l'ADR 0044, mais 0044 et 0045 sont pris par des PR
     ouvertes de `collectivite-territoriale` (52 et 53). Prendre le numéro libre suivant
-    (0046 au 21/12/2026).
+    (0047 au 22/12/2026 : 0046 est pris aussi).
 11. Lot L6 : ne pas mêler ce serveur à la version 1.5.5, gelée pour la mesure, sans
     arbitrage de Jo.
 
@@ -36,3 +36,13 @@
 12. Déployer depuis `fix/relecture` sans attendre la fusion, donc sans `checks` vert : la
     facturation du compte GitHub bloque toujours les vérifications. Après la fusion, basculer
     le Blueprint et le service sur `main` avant de supprimer la branche.
+
+## 22/12/2026, lot L6 (lancé par Jo)
+
+13. Périmètre : s'arrêter aux PR en brouillon. Rien n'est fusionné, étiqueté, mesuré ni
+    réépinglé ; versions, contrat v4, PR 52 et 53 et harnais de mesure restent intacts.
+14. Consigne des skills en paragraphe « Données publiques », et non en bloc `BASCULE` : ce
+    bloc arrête le volet du skill, alors que la donnée doit être exploitée. Écart à la
+    passation, à confirmer par Jo dans l'ADR 0047.
+15. L'ADR 0047 garde le statut « proposée » : hébergement, cadrage `dpo-ct`, harnais et cas
+    de mesure sont à trancher par Jo.
