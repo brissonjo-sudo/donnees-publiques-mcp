@@ -39,7 +39,9 @@ empilée sur 55) ; `DCP-fpt` 29 (0.2.4), `DirFi-fpt` 13 (1.1.1), `Drh-fpt` 35 (0
 ## 6. Prochaines étapes précises
 1. Ping externe de `droit-francais-skill` (UptimeRobot) mis en pause le 22/12/2026 à la
    demande de Jo : relire le compteur d'heures dans Render (Billing) le 23/12/2026, puis
-   décider en janvier s'il faut le reprendre. Ne pas arrêter ce service : les versions du plugin jusqu'à la 1.5.3 l'utilisent.
+   décider en janvier s'il faut le reprendre. Workflow « Surveillance » du même dépôt suspendu
+   le même jour : le réactiver à partir du 1er janvier 2027 par
+   `gh workflow enable surveillance.yml -R brissonjo-sudo/droit-francais-skill`. Ne pas arrêter ce service : les versions du plugin jusqu'à la 1.5.3 l'utilisent.
 2. Jo règle la facturation GitHub, puis diriger la PR 5 vers `main` et la fusionner seule
    par commit de fusion : elle contient les PR 1 à 4, encore réglées sur Python 3.12.
 3. Après la fusion : basculer le Blueprint et le service sur `main`, avant de supprimer

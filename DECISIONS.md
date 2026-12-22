@@ -50,4 +50,4 @@
     de mesure sont à trancher par Jo.
 16. Quota gratuit de Render : Jo choisit de mettre en pause le ping de
     `droit-francais-skill` plutôt qu'une offre payante. Ce service se réveillera donc en
-    environ 30 secondes.
+    environ 30 secondes. Sa surveillance GitHub est suspendue jusqu'au 1er janvier 2027.
