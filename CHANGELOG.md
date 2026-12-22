@@ -18,3 +18,5 @@
   cessation à venir signalée, alertes imposées (population DGF, personne physique) jamais
   raccourcies, recherche par nom qui ne se vide plus en présence d'une unité à diffusion
   partielle, `personne_physique` réservé à la catégorie 1000 ou à une catégorie masquée.
+- Diffusion partielle : indicateur `diffusion_partielle` et cadrage `dpo-ct` dans l'alerte.
+  Déploiement Render manuel. Non déployé.

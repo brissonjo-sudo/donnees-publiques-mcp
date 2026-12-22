@@ -19,7 +19,7 @@ ALERTE_PERSONNE = (
 )
 ALERTE_DIFFUSION = (
     "Diffusion partielle : informations masquées à la demande de l'intéressé, ne pas tenter de "
-    "les reconstituer."
+    "les reconstituer. Cadrer avec dpo-ct avant réutilisation."
 )
 IMPOSEES = (ALERTE_PERSONNE, ALERTE_DIFFUSION)
 ALERTE_ABSENT = "Introuvable. Les entreprises non diffusibles ne sont pas accessibles."
@@ -55,6 +55,11 @@ def _partielle(*blocs: dict) -> bool:
     return any("P" in (b.get("statut_diffusion"), b.get("statut_diffusion_etablissement")) for b in blocs)
 
 
+def _physique(nature: str | None, partielle: bool) -> bool:
+    """Catégorie 1000 ; si la catégorie est masquée, la prudence impose le cadrage."""
+    return nature == ENTREPRENEUR_INDIVIDUEL or (partielle and not _diffuse(nature))
+
+
 def _etablissement(bloc: dict) -> dict[str, Any]:
     return {
         "siret": bloc.get("siret"),
@@ -84,7 +89,6 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
     siege = unite.get("siege") or {}
     nature = unite.get("nature_juridique")
     tranche = unite.get("tranche_effectif_salarie")
-    personne = nature == ENTREPRENEUR_INDIVIDUEL
     alertes: list[str] = []
     donnees: dict[str, Any] = {
         "siren": unite.get("siren"),
@@ -120,8 +124,8 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
     if any(jour and jour > contrat.maintenant().date().isoformat() for jour in fermetures):
         alertes.append("Date de cessation ou de fermeture à venir selon la source.")
     partielle = _partielle(*blocs)
-    # Sans catégorie juridique diffusée, la prudence impose le cadrage.
-    personne = personne or (partielle and not nature)
+    donnees["diffusion_partielle"] = partielle
+    personne = _physique(nature, partielle)
     if personne:
         alertes.insert(0, ALERTE_PERSONNE)
     if partielle:
@@ -129,7 +133,7 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
     maj = (unite.get("date_mise_a_jour_insee") or "")[:10]
     alertes.append(f"Pas de millésime : données Sirene, fiche mise à jour par l'Insee le {maj or 'date inconnue'}.")
     return contrat.reponse(donnees, _source(url), alertes=alertes, personne_physique=personne,
-                            imposees=IMPOSEES)
+                           imposees=IMPOSEES)
 
 
 def _par_nom(nom: str) -> str:
@@ -140,7 +144,7 @@ def _par_nom(nom: str) -> str:
         siege = unite.get("siege") or {}
         masquee = _partielle(unite, siege)
         nature = unite.get("nature_juridique")
-        physique = nature == ENTREPRENEUR_INDIVIDUEL or (masquee and not nature)
+        physique = _physique(nature, masquee)
         personne = personne or physique
         partielle = partielle or masquee
         resultats.append({
@@ -150,6 +154,7 @@ def _par_nom(nom: str) -> str:
             "categorie": unite.get("nature_juridique"),
             "commune": _diffuse(siege.get("libelle_commune")),
             "personne_physique": physique,
+            "diffusion_partielle": masquee,
         })
     alertes = ([ALERTE_PERSONNE] if personne else []) + ([ALERTE_DIFFUSION] if partielle else [])
     alertes.append("Recherche par nom : vérifier par SIREN avant de conclure." if resultats

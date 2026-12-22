@@ -3,3 +3,6 @@
 __pycache__/
 .venv/
 graphify-out/
+
+# Notes d'exploitation propres au poste
+*.local.md

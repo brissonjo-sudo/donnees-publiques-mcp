@@ -132,9 +132,10 @@ def calculer_populations(
                 if populations.MILLESIMES[vigueur]["fichier"]:
                     statut, inconnu = "recalculée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
-                prefixe = "" if inconnu else f"Millésime en vigueur : {vigueur}. "
-                alertes.append(f"{prefixe}Population recalculée par l'Insee (géographie récente), "
-                               "non authentifiée ; totale non disponible.")
+                prefixe = "" if inconnu else f" Millésime en vigueur : {vigueur}."
+                # La réserve d'abord : elle survit si l'alerte est raccourcie.
+                alertes.append("Population recalculée, non authentifiée, totale indisponible "
+                               f"(Insee, géographie récente).{prefixe}")
             else:
                 inconnu = True
                 cause = "" if retard else " pour cette commune (créée ou modifiée depuis)"

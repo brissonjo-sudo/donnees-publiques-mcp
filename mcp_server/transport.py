@@ -59,7 +59,7 @@ HOTES: dict[str, int] = {
 CACHE = Cache()
 LIMITEUR = Limiteur(HOTES)
 #: Les gros fichiers (modalités, catalogue, liste des communes) sont traités un par un et
-#: par hôte : en parallèle, un appelant anonyme épuiserait la mémoire du service, et une
+#: par hôte : en parallèle, ils dépasseraient la mémoire du service, et une
 #: file unique ferait attendre la recherche de commune derrière les fichiers Melodi.
 VERROUS_GROS = {hote: threading.Lock() for hote in HOTES}
 ATTENTE_GROS_S = 30.0

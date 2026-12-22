@@ -47,5 +47,5 @@ listes de modalités, ont répondu en 0,7 à 5,9 s, certains sans doute depuis l
 redémarrage n'apparaît dans les événements. Le pic de mémoire n'y est pas mesurable : les
 métriques applicatives demandent une offre payante.
 
-Un appel garde son jeton pendant les attentes et les reprises : huit appels lents suffisent
-à faire répondre « service occupé » aux suivants. C'est le prix du plafond.
+Un appel garde son jeton pendant les attentes et les reprises. Au-delà du plafond, le
+serveur répond « service occupé ».

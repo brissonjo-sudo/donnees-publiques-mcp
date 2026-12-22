@@ -8,4 +8,5 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /health
-    autoDeployTrigger: checksPass
+    # Déploiement à la main, après contrôle : il réveille le service et compte dans le quota.
+    autoDeployTrigger: "off"

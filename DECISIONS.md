@@ -35,8 +35,7 @@
 
 ## 22/12/2026, déploiement (demandé par Jo)
 
-12. Déployer depuis `fix/relecture` sans attendre la fusion, donc sans `checks` vert : la
-    facturation du compte GitHub bloque toujours les vérifications. Après la fusion, basculer
+12. Déployer depuis `fix/relecture` sans attendre la fusion, donc sans `checks` vert. Après la fusion, basculer
     le Blueprint et le service sur `main` avant de supprimer la branche.
 
 ## 22/12/2026, lot L6 (lancé par Jo)
@@ -48,6 +47,14 @@
     passation, à confirmer par Jo dans l'ADR 0047.
 15. L'ADR 0047 garde le statut « proposée » : hébergement, cadrage `dpo-ct`, harnais et cas
     de mesure sont à trancher par Jo.
-16. Quota gratuit de Render : Jo choisit de mettre en pause le ping de
-    `droit-francais-skill` plutôt qu'une offre payante. Ce service se réveillera donc en
-    environ 30 secondes. Sa surveillance GitHub est suspendue jusqu'au 1er janvier 2027.
+16. Render : déploiement à la main uniquement ; les notes d'exploitation restent hors du
+    dépôt (`exploitation.local.md`, non versionné).
+
+## 22/12/2026, publication du dépôt (décidée par Jo)
+
+17. Dépôt public, pour que les vérifications GitHub tournent sans facturation. Audit de
+    l'historique, des PR et des commentaires avant publication : aucun secret, aucune donnée
+    de la mairie, entreprises de test factices.
+18. Diffusion partielle : indicateur distinct `diffusion_partielle`, et alerte imposée qui
+    demande le cadrage `dpo-ct`. `personne_physique` reste réservé à la catégorie 1000, ou à
+    une catégorie masquée.

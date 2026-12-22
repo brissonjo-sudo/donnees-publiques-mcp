@@ -1,5 +1,6 @@
 import unittest
 
+from mcp_server import transport
 from mcp_server.outils.entreprise import ALERTE_DIFFUSION, ALERTE_PERSONNE, entreprise, numero_valide
 from tests.outillage import Base, fixture
 
@@ -97,6 +98,21 @@ class Entreprise(Base):
         self.assertTrue(r["donnees"]["resultats"][0]["siren"])
         self.assertIn(ALERTE_DIFFUSION, r["alertes"])
         self.assertFalse(r["personne_physique"])
+        self.assertTrue(r["donnees"]["resultats"][0]["diffusion_partielle"])
+
+    def test_diffusion_partielle_impose_le_cadrage(self):
+        self.assertIn("dpo-ct", ALERTE_DIFFUSION)
+        for nature, physique in (("6540", False), ("1000", True), (None, True), ("[ND]", True)):
+            with self.subTest(nature=nature):
+                reponse = fixture("ent_partielle")
+                unite = reponse["results"][0]
+                unite["nature_juridique"] = nature
+                self.routes = {"search?": reponse}
+                transport.CACHE.vider()
+                r = self.lire(entreprise(unite["siege"]["siret"]))
+                self.assertTrue(r["donnees"]["diffusion_partielle"])
+                self.assertEqual(r["personne_physique"], physique)
+                self.assertIn(ALERTE_DIFFUSION, r["alertes"])
 
     def test_numero_invalide_sans_appel(self):
         for saisie in ("123456789", "12345", "4416394650002", "ab"):

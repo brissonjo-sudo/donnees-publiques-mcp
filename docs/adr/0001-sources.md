@@ -146,10 +146,7 @@ passation prévoit Render. Rien n'a été modifié ni archivé.
 
 ## 5. Protection de `main`
 
-Le dépôt est privé et vide. La protection est disponible sur les dépôts privés du
-compte : `my-personal-digital-space` (privé) répond HTTP 200 sur
-`branches/main/protection`, et `Korpus-PM` (privé) a une règle active. Elle sera posée
-dès que `main` existera.
+La protection est posée dès que `main` existe : modification par PR, vérification `checks`.
 
 ## Arbitrages de Jo du 21/12/2026
 

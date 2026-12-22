@@ -45,9 +45,8 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
   transmettre à trois sous-agents coûtait plus que les écrire. L2 et L3 sont réunis (même
   module de transport).
 - Relecture Opus par un agent neuf : deux remarques bloquantes (population 2025 rendue
-  sans son entrée en vigueur par `statistique_locale`, mémoire épuisable par un appelant
-  anonyme), quatre « à corriger » et des mineurs, corrigés sur `fix/relecture`.
-- GitHub Actions ne démarre pas (facturation du compte) : vérifications rejouées en local
+  sans son entrée en vigueur par `statistique_locale`, mémoire insuffisamment bornée), quatre « à corriger » et des mineurs, corrigés sur `fix/relecture`.
+- GitHub Actions ne démarre pas : vérifications rejouées en local
   sous Python 3.13, image Docker non construite.
 - Contre-relecture par le même agent : plus rien de bloquant. Trois points restants
   corrigés (résultat Melodi tronqué sans page annoncée, file unique des gros fichiers,

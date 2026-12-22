@@ -28,8 +28,8 @@ INSTRUCTIONS = (
     "Données publiques françaises en lecture seule. Citez la source, le millésime et la "
     "date d'interrogation de chaque réponse. Ces outils donnent des données, pas des "
     "règles : un seuil, une obligation ou un délai se vérifie par recherche-juridique sur "
-    "Légifrance. Si personne_physique vaut true, appliquez le cadrage dpo-ct avant toute "
-    "réutilisation. Après une période d'inactivité, le premier appel peut être lent."
+    "Légifrance. Si personne_physique ou diffusion_partielle vaut true, appliquez le "
+    "cadrage dpo-ct avant toute réutilisation. Après une période d'inactivité, le premier appel peut être lent."
 )
 # openWorldHint=False comme dans droit-francais-skill : une lecture ne publie rien.
 READ_ONLY = ToolAnnotations(
@@ -84,7 +84,8 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
         "cessé et date de cessation, catégorie juridique, effectif, siège, établissement. "
         "Entrée : SIREN (9 chiffres), SIRET (14 chiffres) ou dénomination (5 résultats au "
         "plus). Ne qualifie ni la capacité d'un candidat ni la régularité d'une candidature : "
-        "c'est le rôle de dcp-fpt. Si personne_physique vaut true, cadrer avec dpo-ct."
+        "c'est le rôle de dcp-fpt. Si personne_physique ou diffusion_partielle vaut true, "
+        "cadrer avec dpo-ct."
     ),
     annotations=READ_ONLY,
     structured_output=False,

@@ -55,8 +55,7 @@ Service en ligne : `https://donnees-publiques-mcp.onrender.com/mcp` (santé : `/
 Adresse publique, sans authentification.
 
 `render.yaml` décrit le service : image Docker, offre gratuite, région Francfort, contrôle
-de santé `/health`, redéploiement seulement si les vérifications GitHub passent (sinon,
-déploiement manuel depuis le tableau de bord).
+de santé `/health`. Le déploiement est manuel, depuis le tableau de bord.
 
 Pour le recréer :
 
