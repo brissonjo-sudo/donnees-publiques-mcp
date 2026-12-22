@@ -120,7 +120,7 @@ class Fenetre(Base):
         with mock.patch.object(populations, "du_fichier", lambda millesime, code: None):
             r = self.lire(commune(code="93070"))
         self.assertIsNone(r["millesime"])
-        self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée, non authentifiée")
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée")
 
     def test_territoire_inconnu_de_melodi(self):
         self.routes = {
@@ -165,15 +165,41 @@ class SourceEnRetard(Base):
                            "measures": {"OBS_VALUE_NIVEAU": {"value": 58020.0}}}])
         r = self.lire(commune(code="93070"))
         statuts = [p["statut"] for p in r["donnees"]["populations"]]
-        self.assertEqual(statuts, ["recalculée, non authentifiée", "ancienne"])
+        self.assertEqual(statuts, ["recalculée", "ancienne"])
         self.assertTrue(any("Source en retard" in a for a in r["alertes"]), r["alertes"])
         self.assertFalse(any("n'entre en vigueur" in a for a in r["alertes"]))
+        self.assertEqual(r["millesime"], "2025")
+        self.assertTrue(any("en vigueur est 2025" in a and "non authentifiée" in a
+                            for a in r["alertes"]), r["alertes"])
+
+    def test_source_en_retard_garde_les_donnees_d_une_fiche_longue(self):
+        self.routes_avec([{"dimensions": {"TIME_PERIOD": "2025", "POPREF_MEASURE": "PMUN"},
+                           "measures": {"OBS_VALUE_NIVEAU": {"value": 58020.0}}}])
+        fiche = fixture("geo_93070")
+        fiche["nom"] = "Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson"
+        fiche["epci"]["nom"] = "CC Perthois-Bocage et Der et autres communes associées du territoire"
+        fiche["codesPostaux"] = ["93400", "93401", "93402", "93403", "93404", "93405"]
+        self.routes["communes/93070?"] = fiche
+        texte = commune(code="93070")
+        r = self.lire(texte)
+        self.assertLessEqual(len(texte), 1500)
+        self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]][0], 58020)
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée")
 
     def test_sans_valeur_en_vigueur_pas_de_millesime(self):
         self.routes_avec([])
         r = self.lire(commune(code="93070"))
         self.assertIsNone(r["millesime"])
         self.assertEqual([p["statut"] for p in r["donnees"]["populations"]], ["ancienne"])
+        self.assertFalse(any("créée ou modifiée" in a for a in r["alertes"]), r["alertes"])
+
+
+class TableDesMillesimes(Base):
+    def test_un_fichier_embarque_cite_sa_source(self):
+        for millesime, ligne in populations.MILLESIMES.items():
+            if ligne["fichier"]:
+                with self.subTest(millesime=millesime):
+                    self.assertTrue(ligne.get("url_fichier", "").startswith("https://"))
 
 
 class MillesimeInconnu(Base):

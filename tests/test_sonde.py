@@ -36,6 +36,8 @@ class Sonde(unittest.TestCase):
             ("commune", reponse(None, INSEE)),
             ("commune", reponse(COMMUNE, INSEE, alertes=())),
             ("commune", reponse({**COMMUNE, "populations": [{"municipale": 53615}]}, INSEE)),
+            ("commune", reponse({**COMMUNE, "populations": [
+                *COMMUNE["populations"], {"municipale": 1, "statut": "ancienne"}]}, INSEE)),
             ("entreprise", reponse({"trouve": False}, ENTREPRISES)),
             ("entreprise", reponse({**ENTREPRISE, "etat": "cessé"}, ENTREPRISES)),
             ("entreprise", reponse(ENTREPRISE, "https://exemple.org/219300704")),

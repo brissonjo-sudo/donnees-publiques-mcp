@@ -128,20 +128,21 @@ def calculer_populations(
                 # Série recalculée : jamais « en vigueur ». Si un fichier existe et que la
                 # commune n'y est pas (créée depuis, ou territoire absent du fichier :
                 # Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon), pas de millésime.
-                statut = "à confirmer" if inconnu else "recalculée, non authentifiée"
+                statut = "à confirmer" if inconnu else "recalculée"
                 if populations.MILLESIMES[vigueur]["fichier"]:
-                    statut, inconnu = "recalculée, non authentifiée", True
+                    statut, inconnu = "recalculée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
-                alertes.append(f"Population totale {vigueur} non disponible ; municipale recalculée "
-                               "par l'Insee en géographie récente.")
+                prefixe = "" if inconnu else f"Le millésime en vigueur est {vigueur}. "
+                alertes.append(f"{prefixe}Population {vigueur} recalculée par l'Insee en géographie "
+                               "récente, non authentifiée ; population totale non disponible.")
             else:
                 inconnu = True
-                alertes.append(f"Millésime {vigueur} introuvable pour cette commune (créée ou "
-                               "modifiée depuis).")
+                cause = "" if retard else " pour cette commune (créée ou modifiée depuis)"
+                alertes.append(f"Millésime {vigueur} introuvable{cause}.")
 
     if retard:
-        alertes.append(f"Source en retard : dernier millésime reçu {millesime_publie}, antérieur "
-                       f"au {vigueur} attendu en vigueur. Réessayer plus tard.")
+        alertes.append(f"Source en retard : dernier millésime reçu {millesime_publie}, {vigueur} "
+                       "attendu. Réessayer demain (cache de 24 heures).")
         entrees.append(_entree("ancienne", millesime_publie, publie["municipale"],
                                publie["totale"], "melodi_reference"))
         trouve = entrees[0]["millesime"] == vigueur

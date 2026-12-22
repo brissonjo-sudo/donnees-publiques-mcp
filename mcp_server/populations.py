@@ -2,7 +2,8 @@
 
 À compléter chaque année, en décembre, à la publication de l'Insee : une ligne par
 millésime, et le fichier `data/populations_<millésime>.csv` s'il est disponible (seul
-moyen d'obtenir la population totale d'un millésime remplacé dans Melodi).
+moyen d'obtenir la population totale d'un millésime remplacé dans Melodi). Un `fichier`
+exige `url_fichier`, l'adresse de sa source, citée dans les réponses.
 
 `vigueur` est la date annoncée d'entrée en vigueur, `authentification` le décret identifié :
 une date passée ne vaut pas authentification.

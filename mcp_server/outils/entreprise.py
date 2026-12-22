@@ -115,6 +115,9 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
                 alertes.append(f"Indice seulement : siège fermé le {siege['date_fermeture']}.")
         if siege.get("etat_administratif") == "A":
             alertes.append("Unité cessée mais siège encore marqué ouvert dans la source.")
+    fermetures = [b.get("date_fermeture") for b in blocs]
+    if any(jour and jour > contrat.maintenant().date().isoformat() for jour in fermetures):
+        alertes.append("Date de cessation ou de fermeture à venir selon la source.")
     partielle = _partielle(*blocs)
     # La diffusion partielle résulte de l'opposition d'une personne : même cadrage.
     personne = personne or partielle

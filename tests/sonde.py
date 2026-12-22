@@ -46,6 +46,8 @@ def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
             ("statut ou origine de la population absent",
              bool(premiere.get("statut")) and bool(premiere.get("origine"))),
             ("authentification non renseignée", "authentification" in premiere),
+            ("source en retard", all(p.get("statut") != "ancienne"
+                                     for p in donnees.get("populations") or [])),
             ("alerte sur la population DGF absente", ALERTE_DGF in (reponse.get("alertes") or [])),
         ) if not correct]
     if outil == "entreprise":

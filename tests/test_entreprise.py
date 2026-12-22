@@ -17,6 +17,13 @@ class Entreprise(Base):
         self.assertEqual(r["donnees"]["etablissement_demande"]["etat"], "fermé")
         self.assertFalse(r["personne_physique"])
 
+    def test_cessation_a_venir_signalee(self):
+        fiche = fixture("ent_cessee")
+        fiche["results"][0]["date_fermeture"] = "2999-12-31"
+        self.routes = {"search?": fiche}
+        r = self.lire(entreprise(fiche["results"][0]["siege"]["siret"]))
+        self.assertTrue(any("à venir selon la source" in a for a in r["alertes"]), r["alertes"])
+
     def test_cessee_sans_date(self):
         _, r = self.interroger("ent_cessee_sans_date")
         self.assertIsNone(r["donnees"]["date_cessation"])

@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 TAILLE_MAX = 1500
 #: Longueurs de chaîne essayées, dans l'ordre, pour tenir sous le plafond.
 COUPES = (None, 90, 60, 40, 25)
+#: Puis longueurs d'alerte essayées avant de renoncer aux données.
+COUPES_ALERTES = (120, 90)
 RACCOURCI = "Textes raccourcis (…) pour tenir dans la limite."
 TROP_LONGUE = "Réponse trop longue, données retirées : préciser la demande."
 FUSEAU = ZoneInfo("Europe/Paris")
@@ -61,8 +63,9 @@ def reponse(
 ) -> str:
     """JSON compact, jamais plus long que `TAILLE_MAX`.
 
-    Si nécessaire, les chaînes des données sont raccourcies et une alerte le dit ; en
-    dernier recours les données sont retirées, les alertes raccourcies mais conservées.
+    Si nécessaire, les chaînes des données sont raccourcies, puis les alertes, et une
+    alerte le dit ; en dernier recours les données sont retirées, les alertes raccourcies
+    mais conservées.
     """
     instant = _PLUS_ANCIENNE.get() or maintenant()
     notes = list(alertes or [])
@@ -77,6 +80,13 @@ def reponse(
     for longueur in COUPES:
         enveloppe["donnees"] = _couper(donnees, longueur)
         enveloppe["alertes"] = notes + [RACCOURCI] if enveloppe["donnees"] != donnees else notes
+        texte = _serialiser(enveloppe)
+        if len(texte) <= TAILLE_MAX:
+            return texte
+
+    # Des alertes raccourcies valent mieux que des données perdues.
+    for longueur in COUPES_ALERTES:
+        enveloppe["alertes"] = _couper(notes, longueur) + [RACCOURCI]
         texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
             return texte
