@@ -18,7 +18,9 @@
    code général des collectivités territoriales retient la population totale).
 6. Les outils DECP de `decp-mcp` seront repris dans ce dépôt ; archivage seulement alors.
 7. Hébergement sur Render (et non Scaleway).
-8. Diffusion partielle : fixture construite d'après la spécification, avec alerte.
+8. Diffusion partielle : fixture construite d'après la spécification, avec alerte. Un cas
+   réel (société civile) a été observé le 22/12/2026 : l'alerte de masquage suffit,
+   `personne_physique` suit la catégorie 1000, comme le demande la passation.
 
 ## 21/12/2026, corrections après les commentaires de PR (plan approuvé par Jo)
 

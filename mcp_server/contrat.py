@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from contextvars import ContextVar
 from datetime import datetime
 from typing import Any
@@ -10,10 +11,11 @@ from zoneinfo import ZoneInfo
 
 #: Taille maximale d'une réponse, en caractères de JSON compact.
 TAILLE_MAX = 1500
-#: Longueurs de chaîne essayées, dans l'ordre, pour tenir sous le plafond.
-COUPES = (None, 90, 60, 40, 25)
-#: Puis longueurs d'alerte essayées avant de renoncer aux données.
-COUPES_ALERTES = (120, 90, 60)
+#: Longueurs essayées dans l'ordre pour tenir sous le plafond : (données, alertes).
+COUPES = ((None, None), (90, None), (60, None), (60, 120), (60, 90), (40, 90), (40, 60), (25, 60),
+          (25, 40))
+#: Longueurs d'alerte essayées une fois les données retirées.
+COUPES_ALERTES = (None, 90, 60, 40, 25)
 RACCOURCI = "Textes raccourcis (…) pour tenir dans la limite."
 TROP_LONGUE = "Réponse trop longue, données retirées : préciser la demande."
 FUSEAU = ZoneInfo("Europe/Paris")
@@ -83,23 +85,18 @@ def reponse(
         "alertes": notes,
         "personne_physique": personne_physique,
     }
-    for longueur in COUPES:
-        enveloppe["donnees"] = _couper(donnees, longueur)
-        enveloppe["alertes"] = notes + [RACCOURCI] if enveloppe["donnees"] != donnees else notes
-        texte = _serialiser(enveloppe)
-        if len(texte) <= TAILLE_MAX:
-            return texte
-
-    # Des alertes raccourcies valent mieux que des données perdues.
-    for longueur in COUPES_ALERTES:
-        enveloppe["alertes"] = _couper_alertes(notes, longueur, imposees) + [RACCOURCI]
+    for pour_donnees, pour_alertes in COUPES:
+        enveloppe["donnees"] = _couper(donnees, pour_donnees)
+        enveloppe["alertes"] = _couper_alertes(notes, pour_alertes, imposees)
+        if enveloppe["donnees"] != donnees or enveloppe["alertes"] != notes:
+            enveloppe["alertes"].append(RACCOURCI)
         texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
             return texte
 
     enveloppe["donnees"] = None
     enveloppe["source"] = {**origine, "url": origine["url"].split("?")[0]}
-    for longueur in COUPES:
+    for longueur in COUPES_ALERTES:
         enveloppe["alertes"] = [TROP_LONGUE] + _couper_alertes(notes, longueur, imposees)
         texte = _serialiser(enveloppe)
         if len(texte) <= TAILLE_MAX:
@@ -108,10 +105,33 @@ def reponse(
     # Plus rien ne tient : enveloppe minimale, de longueur fixe ou presque.
     enveloppe["source"] = {**enveloppe["source"], **_couper(enveloppe["source"], 100)}
     enveloppe["millesime"] = _couper(millesime, 25)
-    enveloppe["alertes"] = ([TROP_LONGUE]
-                            + (["Personne physique : cadrer avec dpo-ct."] if personne_physique else [])
+    enveloppe["alertes"] = ([TROP_LONGUE] + [n for n in dict.fromkeys(notes) if n in imposees]
                             + (["Pas de millésime."] if millesime is None else []))
     return _serialiser(enveloppe)
+
+
+def ajuster(
+    elements: list, construire: Callable[[list], dict], origine: dict, *,
+    alertes: list[str], total: int | None = None, conseil: str = "Préciser la recherche.",
+    total_partiel: bool = False, **options: Any,
+) -> str:
+    """Retire des éléments tant que la réponse dépasse le plafond.
+
+    `construire` rebâtit les données pour les seuls éléments gardés, libellés compris.
+    `options` est transmis à `reponse`.
+    """
+    total = len(elements) if total is None else total
+    garde = len(elements)
+    while True:
+        notes = list(alertes)
+        if garde < total:
+            sur = f"au moins {total}" if total_partiel else str(total)
+            notes.insert(0, f"{garde} éléments affichés sur {sur}. {conseil}")
+        donnees = construire(elements[:garde])
+        essai = reponse(donnees, origine, alertes=notes, **options)
+        if garde <= 1 or json.loads(essai)["donnees"] == donnees:
+            return essai
+        garde -= 1
 
 
 def _serialiser(enveloppe: dict) -> str:

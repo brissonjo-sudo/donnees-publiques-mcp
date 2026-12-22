@@ -24,8 +24,8 @@ Chaque réponse porte la même structure (`donnees`, `source`, `millesime`,
   exceptions).
 - **Territoires sans millésime** : Mayotte, les autres collectivités d'outre-mer non
   couvertes par Melodi et les communes plus récentes que le découpage du millésime.
-- **Entreprises non diffusibles** : absentes de la source. Le masquage d'une unité à
-  diffusion partielle n'a pas pu être observé sur un cas réel.
+- **Entreprises non diffusibles** : absentes de la source. Une unité à diffusion partielle
+  est rendue sans ses champs masqués, avec une alerte.
 - **Non couvert** : base Sirene complète, délinquance (SSMSI), marchés publics (DECP,
   lot ultérieur).
 - **Premier appel lent** si l'hébergement met le service en veille (offre gratuite de

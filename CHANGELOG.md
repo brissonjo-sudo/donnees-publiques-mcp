@@ -16,4 +16,5 @@
 - Corrections de la relecture du 22/12/2026, non déployées : données gardées quand la source
   Insee est en retard, millésime en vigueur nommé quand la population est recalculée,
   cessation à venir signalée, alertes imposées (population DGF, personne physique) jamais
-  raccourcies.
+  raccourcies, recherche par nom qui ne se vide plus en présence d'une unité à diffusion
+  partielle, `personne_physique` réservé à la catégorie 1000 ou à une catégorie masquée.

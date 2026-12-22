@@ -87,6 +87,17 @@ class Entreprise(Base):
         self.assertTrue(r["personne_physique"])
         self.assertIn("per_page=5", self.appels[0])
 
+    def test_nom_avec_diffusion_partielle_garde_des_resultats(self):
+        unite = fixture("ent_partielle")["results"][0]
+        unite["nature_juridique"] = "6540"
+        unite["nom_complet"] = "SOCIETE CIVILE IMMOBILIERE DU PARC DE LA VALLEE HAUTE (SCIPVH)"
+        unite["siege"]["libelle_commune"] = "SAINT-REMY-EN-BOUZEMONT-SAINT-GENEST-ET-ISSON"
+        self.routes = {"search?": {"results": [unite] * 5, "total_results": 5}}
+        r = self.lire(entreprise("societe civile immobiliere du parc de la vallee haute"))
+        self.assertTrue(r["donnees"]["resultats"][0]["siren"])
+        self.assertIn(ALERTE_DIFFUSION, r["alertes"])
+        self.assertFalse(r["personne_physique"])
+
     def test_numero_invalide_sans_appel(self):
         for saisie in ("123456789", "12345", "4416394650002", "ab"):
             with self.subTest(saisie), self.assertRaises(ValueError):

@@ -19,7 +19,7 @@ ALERTE_PERSONNE = (
 )
 ALERTE_DIFFUSION = (
     "Diffusion partielle : informations masquées à la demande de l'intéressé, ne pas tenter de "
-    "les reconstituer. Masquage non confirmé sur un cas réel."
+    "les reconstituer."
 )
 IMPOSEES = (ALERTE_PERSONNE, ALERTE_DIFFUSION)
 ALERTE_ABSENT = "Introuvable. Les entreprises non diffusibles ne sont pas accessibles."
@@ -120,8 +120,8 @@ def _fiche(unite: dict, numero: str, url: str) -> str:
     if any(jour and jour > contrat.maintenant().date().isoformat() for jour in fermetures):
         alertes.append("Date de cessation ou de fermeture à venir selon la source.")
     partielle = _partielle(*blocs)
-    # La diffusion partielle résulte de l'opposition d'une personne : même cadrage.
-    personne = personne or partielle
+    # Sans catégorie juridique diffusée, la prudence impose le cadrage.
+    personne = personne or (partielle and not nature)
     if personne:
         alertes.insert(0, ALERTE_PERSONNE)
     if partielle:
@@ -139,7 +139,8 @@ def _par_nom(nom: str) -> str:
     for unite in brut.get("results", [])[:RESULTATS_MAX]:
         siege = unite.get("siege") or {}
         masquee = _partielle(unite, siege)
-        physique = masquee or unite.get("nature_juridique") == ENTREPRENEUR_INDIVIDUEL
+        nature = unite.get("nature_juridique")
+        physique = nature == ENTREPRENEUR_INDIVIDUEL or (masquee and not nature)
         personne = personne or physique
         partielle = partielle or masquee
         resultats.append({
@@ -151,12 +152,12 @@ def _par_nom(nom: str) -> str:
             "personne_physique": physique,
         })
     alertes = ([ALERTE_PERSONNE] if personne else []) + ([ALERTE_DIFFUSION] if partielle else [])
-    total = brut.get("total_results", len(resultats))
-    alertes.append(f"Recherche par nom : {len(resultats)} résultats affichés sur {total}. "
-                   "Vérifier par SIREN avant de conclure." if resultats else ALERTE_ABSENT)
+    alertes.append("Recherche par nom : vérifier par SIREN avant de conclure." if resultats
+                   else ALERTE_ABSENT)
     alertes.append("Pas de millésime.")
-    return contrat.reponse({"resultats": resultats}, _source(url), alertes=alertes,
-                           personne_physique=personne, imposees=IMPOSEES)
+    return contrat.ajuster(resultats, lambda garde: {"resultats": garde}, _source(url),
+                           alertes=alertes, total=brut.get("total_results"),
+                           conseil="Préciser le nom.", personne_physique=personne, imposees=IMPOSEES)
 
 
 def entreprise(recherche: str) -> str:

@@ -233,4 +233,4 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
     alertes.append(ALERTE_DGF)
     alertes.append(ALERTE_TOTALE)
     return contrat.reponse(donnees, origine, millesime=millesime, alertes=alertes,
-                           imposees=(ALERTE_DGF,))
+                           imposees=(ALERTE_DGF, ALERTE_TOTALE))

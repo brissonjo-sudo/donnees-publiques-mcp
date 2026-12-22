@@ -84,6 +84,10 @@ Vault Obsidian et Graphify à mettre à jour à la fin de L1 et de L6.
 - Relecture de `470d20d..fd17c9e` : rien de bloquant. Huit points corrigés dans `cf06879`,
   dont la perte des données quand la source Insee est en retard. Contrôle par simulation
   des 35 014 communes à cinq dates : aucune réponse vide. Défaut trouvé ensuite : la phrase
-  DGF imposée était raccourcie (326 communes à la date du jour) ; corrigé, 66 tests verts.
+  DGF imposée était raccourcie (326 communes à la date du jour) ; corrigé.
 - Plugin : 708 tests verts (barrière exclue), `check_sync.py` conforme.
+- Relecture finale par un agent neuf (Opus) sur le serveur, les PR du plugin et les quatre
+  consignes : rien de bloquant. Corrigés ensuite : recherche par nom vidée par une unité à
+  diffusion partielle, réserves coupées, durée en mémoire et ADR du plugin. 67 tests verts ;
+  ces dernières corrections sont contrôlées par simulation, pas par une nouvelle relecture.
 - Réveil du service mesuré une fois : 28,7 s, puis 0,1 s.
