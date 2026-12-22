@@ -1,6 +1,6 @@
 # Historique
 
-## [0.1.0] - non publiée, déployée sur Render le 22/12/2026 depuis `fix/relecture`
+## [0.1.0] - déployée sur Render le 22/12/2026
 
 - Outils `commune`, `entreprise`, `statistique_locale`.
 - Populations municipale et totale datées (millésime en vigueur et dernier publié).
@@ -19,4 +19,4 @@
   raccourcies, recherche par nom qui ne se vide plus en présence d'une unité à diffusion
   partielle, `personne_physique` réservé à la catégorie 1000 ou à une catégorie masquée.
 - Diffusion partielle : indicateur `diffusion_partielle` et cadrage `dpo-ct` dans l'alerte.
-  Déploiement Render manuel. Non déployé.
+  Déploiement Render manuel.

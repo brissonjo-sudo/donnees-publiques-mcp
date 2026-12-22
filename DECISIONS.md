@@ -36,7 +36,8 @@
 ## 22/12/2026, déploiement (demandé par Jo)
 
 12. Déployer depuis `fix/relecture` sans attendre la fusion, donc sans `checks` vert. Après la fusion, basculer
-    le Blueprint et le service sur `main` avant de supprimer la branche.
+    le Blueprint et le service sur `main` avant de supprimer la branche (fusion et bascule
+    demandées par Jo le 22/12/2026).
 
 ## 22/12/2026, lot L6 (lancé par Jo)
 
