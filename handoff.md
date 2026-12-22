@@ -27,7 +27,7 @@ Jo). `decp-mcp` non modifié.
 ## 6. Prochaines étapes précises
 1. Jo règle la facturation GitHub, puis diriger la PR 5 vers `main` et la fusionner seule
    par commit de fusion : elle contient les PR 1 à 4, encore réglées sur Python 3.12.
-2. L5 après accord de Jo : service Render (Dockerfile, `/health`), puis variable de dépôt
-   `SERVICE_URL` (adresse se terminant par `/mcp`) pour activer la sonde.
+2. L5, accord de Jo reçu le 22/12/2026 (« Go ») : créer le Blueprint Render (`render.yaml`,
+   voir le README), puis variable de dépôt `SERVICE_URL` (terminée par `/mcp`).
 3. L6 : ADR 0046 (voir `DECISIONS.md`, points 10 et 11), manifestes MCP, consignes des
    skills sources.

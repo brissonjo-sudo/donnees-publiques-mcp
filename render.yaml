@@ -1,0 +1,11 @@
+# Blueprint Render : service web public, sans authentification ni secret (lecture seule).
+# Offre gratuite (0,1 processeur, 512 Mo), veille après 15 minutes sans trafic.
+# Sans clé « branch », Render déploie la branche depuis laquelle le Blueprint est créé.
+services:
+  - type: web
+    name: donnees-publiques-mcp
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass

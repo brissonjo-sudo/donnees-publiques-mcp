@@ -49,6 +49,14 @@ python -m venv .venv
 .venv\Scripts\python -m tests.sonde http://127.0.0.1:8000/mcp  # vrais appels
 ```
 
+## Déployer (Render)
+
+`render.yaml` décrit le service : image Docker, offre gratuite, région Francfort, contrôle
+de santé `/health`, redéploiement seulement si les vérifications GitHub passent. Dans le
+tableau de bord Render : New, Blueprint, choisir ce dépôt et la branche, puis Apply. Aucune
+variable d'environnement ni secret à saisir. Une fois en ligne, renseigner la variable de
+dépôt `SERVICE_URL` (adresse se terminant par `/mcp`) pour activer la sonde.
+
 ## Entretien annuel (décembre)
 
 À la publication des populations de référence par l'Insee : ajouter le millésime dans
