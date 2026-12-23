@@ -1,14 +1,22 @@
 import json
 import unittest
+from datetime import timedelta
 
+from mcp_server import contrat
 from mcp_server.outils.commune import ALERTE_DGF, commune
+from mcp_server.outils.entreprise import ALERTE_DIFFUSION, ALERTE_PERSONNE, entreprise
 from tests.outillage import Base
-from tests.sonde import verifier
+from tests.sonde import RESERVE_SIRENE, verifier
 
 
-def reponse(donnees, url, millesime="2023", alertes=(ALERTE_DGF,)):
+def il_y_a(**ecart):
+    return (contrat.maintenant() - timedelta(**ecart)).isoformat(timespec="seconds")
+
+
+def reponse(donnees, url, millesime="2023", alertes=(ALERTE_DGF,), **champs):
     return json.dumps({"donnees": donnees, "source": {"url": url}, "millesime": millesime,
-                       "alertes": list(alertes)})
+                       "interroge_le": il_y_a(), "alertes": alertes,
+                       "personne_physique": False, **champs})
 
 
 INSEE = "https://api.insee.fr/melodi/data/X?GEO=COM-93070&q=219300704"
@@ -16,17 +24,53 @@ ENTREPRISES = "https://recherche-entreprises.api.gouv.fr/search?q=219300704"
 COMMUNE = {"code": "93070", "siren": "219300704", "populations": [
     {"municipale": 53615, "statut": "en vigueur", "origine": "fichier_2023",
      "authentification": None}]}
-ENTREPRISE = {"siren": "219300704", "etat": "actif"}
+ENTREPRISE = {"siren": "219300704", "etat": "actif", "diffusion_partielle": False}
+RESERVE = RESERVE_SIRENE + "2026-12-04."
 STATISTIQUE = {"territoire": "COM-93070", "observations": [{"valeur": 58020}]}
+
+
+def fiche(donnees=ENTREPRISE, url=ENTREPRISES, **champs):
+    return reponse(donnees, url, **{"millesime": None, "alertes": (RESERVE,), **champs})
 
 
 class Sonde(unittest.TestCase):
     def test_reponses_correctes(self):
-        for outil, donnees, url in (("commune", COMMUNE, INSEE),
-                                    ("entreprise", ENTREPRISE, ENTREPRISES),
-                                    ("statistique_locale", STATISTIQUE, INSEE)):
+        for outil, texte in (("commune", reponse(COMMUNE, INSEE)),
+                             ("entreprise", fiche()),
+                             ("entreprise", fiche(interroge_le=il_y_a(hours=24))),
+                             ("statistique_locale", reponse(STATISTIQUE, INSEE))):
             with self.subTest(outil):
-                self.assertEqual(verifier(outil, reponse(donnees, url)), [])
+                self.assertEqual(verifier(outil, texte), [])
+
+    def test_date_d_interrogation(self):
+        """Un seul défaut par cas : le motif attendu est le seul rendu."""
+        sans_fuseau = contrat.maintenant().replace(tzinfo=None).isoformat()
+        for valeur in (None, "", "hier", 20261223, sans_fuseau, il_y_a(hours=26), il_y_a(hours=-1)):
+            for outil, texte in (("commune", reponse(COMMUNE, INSEE, interroge_le=valeur)),
+                                 ("entreprise", fiche(interroge_le=valeur)),
+                                 ("statistique_locale",
+                                  reponse(STATISTIQUE, INSEE, interroge_le=valeur))):
+                with self.subTest(outil=outil, valeur=valeur):
+                    self.assertEqual(verifier(outil, texte),
+                                     ["date d'interrogation absente ou hors limites"])
+
+    def test_reserves_de_l_entreprise(self):
+        sans_indicateur = {c: v for c, v in ENTREPRISE.items() if c != "diffusion_partielle"}
+        contraire = "réserve contraire aux indicateurs"
+        for texte, motif in (
+            (fiche(alertes=()), "réserve sur le millésime absente"),
+            (fiche(alertes=None), "réserve sur le millésime absente"),
+            (fiche(millesime="2025"), "millésime inattendu"),
+            (fiche(personne_physique=True), "indicateur personne_physique inattendu"),
+            (fiche(personne_physique=None), "indicateur personne_physique inattendu"),
+            (fiche({**ENTREPRISE, "diffusion_partielle": True}),
+             "indicateur diffusion_partielle inattendu"),
+            (fiche(sans_indicateur), "indicateur diffusion_partielle inattendu"),
+            (fiche(alertes=(ALERTE_PERSONNE, RESERVE)), contraire),
+            (fiche(alertes=(ALERTE_DIFFUSION, RESERVE)), contraire),
+        ):
+            with self.subTest(motif=motif, texte=texte[:200]):
+                self.assertEqual(verifier("entreprise", texte), [motif])
 
     def test_reponses_fausses_refusees(self):
         cas = (
@@ -38,9 +82,9 @@ class Sonde(unittest.TestCase):
             ("commune", reponse({**COMMUNE, "populations": [{"municipale": 53615}]}, INSEE)),
             ("commune", reponse({**COMMUNE, "populations": [
                 *COMMUNE["populations"], {"municipale": 1, "statut": "ancienne"}]}, INSEE)),
-            ("entreprise", reponse({"trouve": False}, ENTREPRISES)),
-            ("entreprise", reponse({**ENTREPRISE, "etat": "cessé"}, ENTREPRISES)),
-            ("entreprise", reponse(ENTREPRISE, "https://exemple.org/219300704")),
+            ("entreprise", fiche({"trouve": False})),
+            ("entreprise", fiche({**ENTREPRISE, "etat": "cessé"})),
+            ("entreprise", fiche(url="https://exemple.org/219300704")),
             # Le territoire figure dans l'adresse de la source, pas dans les données.
             ("statistique_locale", reponse({"observations": []}, INSEE)),
             ("statistique_locale", reponse({**STATISTIQUE, "observations": [{"valeur": None}]}, INSEE)),
@@ -57,6 +101,12 @@ class SortieReelle(Base):
         self.routes = {"communes/93070?": "geo_93070", "GEO=COM-93070": "melodi_ref_93070",
                        "DS_POPULATIONS_HISTORIQUES": {"observations": []}}
         self.assertEqual(verifier("commune", commune(code="93070")), [])
+
+    def test_la_fiche_de_l_outil_passe_la_sonde(self):
+        self.routes = {"search?": {"total_results": 1, "results": [{
+            "siren": "219300704", "etat_administratif": "A", "nature_juridique": "7210",
+            "statut_diffusion": "O", "date_mise_a_jour_insee": "2026-12-04T00:00:00", "siege": {}}]}}
+        self.assertEqual(verifier("entreprise", entreprise("219300704")), [])
 
 
 if __name__ == "__main__":

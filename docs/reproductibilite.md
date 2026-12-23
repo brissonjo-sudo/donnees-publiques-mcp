@@ -31,21 +31,10 @@ Plafonds posés dans `mcp_server/transport.py` et `mcp_server/cache.py` :
 
 | Objet | Plafond |
 |---|---|
-| Appels amont en cours | 8 |
 | Réponse amont ordinaire, décompressée | 2 Mo |
 | Gros fichier, un seul à la fois par hôte | 8 Mo (découpage), 20 Mo (Melodi) |
 | Cache | 256 entrées, 8 Mo de JSON |
 
-Une réponse décodée pèse environ 9 fois sa taille (27,5 Mo de JSON, pic à 236 Mo, mesure
-du 21/12/2026). Pire cas estimé, à ces plafonds : 2 gros fichiers et 6 appels ordinaires,
-soit environ 350 Mo, hors interpréteur et cache. C'est une estimation, non éprouvée.
-
-Mesure faite avec ces plafonds : conteneur limité à 512 Mo, cinq appels réels simultanés
-dont trois listes de modalités, pic à 212 Mo, pas d'arrêt pour mémoire.
-Sur le service Render (offre gratuite, 22/12/2026) : cinq appels simultanés, dont quatre
-listes de modalités, ont répondu en 0,7 à 5,9 s, certains sans doute depuis le cache. Aucun
-redémarrage n'apparaît dans les événements. Le pic de mémoire n'y est pas mesurable : les
-métriques applicatives demandent une offre payante.
-
-Un appel garde son jeton pendant les attentes et les reprises. Au-delà du plafond, le
-serveur répond « service occupé ».
+Le nombre d'appels amont simultanés est plafonné lui aussi. Une réponse décodée pèse
+environ 9 fois sa taille (27,5 Mo de JSON, pic à 236 Mo, mesure du 21/12/2026) : les
+plafonds ci-dessus en tiennent compte. Le pire cas est estimé, non éprouvé.
