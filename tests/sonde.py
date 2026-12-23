@@ -8,14 +8,17 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+from datetime import datetime, timedelta
 from urllib.parse import urlsplit
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
+from mcp_server import contrat
 from mcp_server.catalog import TOOL_NAMES
 from mcp_server.contrat import TAILLE_MAX
 from mcp_server.outils.commune import ALERTE_DGF
+from mcp_server.outils.entreprise import IMPOSEES
 
 #: Personnes morales publiques et stables : Saint-Ouen-sur-Seine.
 CONTROLES = (
@@ -28,6 +31,21 @@ HOTES_ATTENDUS = {
     "entreprise": {"recherche-entreprises.api.gouv.fr"},
     "statistique_locale": {"api.insee.fr"},
 }
+
+#: La date d'interrogation peut venir du cache : 24 h au plus, et une marge d'horloge.
+ANCIENNETE_MAX = timedelta(hours=25)
+AVANCE_MAX = timedelta(minutes=5)
+RESERVE_SIRENE = "Pas de millésime : données Sirene, fiche mise à jour par l'Insee le "
+
+
+def _date_correcte(valeur) -> bool:
+    try:
+        instant = datetime.fromisoformat(valeur)
+    except (TypeError, ValueError):
+        return False
+    if instant.tzinfo is None:
+        return False
+    return -AVANCE_MAX <= contrat.maintenant() - instant <= ANCIENNETE_MAX
 
 
 def _nombre(valeur) -> bool:
@@ -51,9 +69,19 @@ def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
             ("alerte sur la population DGF absente", ALERTE_DGF in (reponse.get("alertes") or [])),
         ) if not correct]
     if outil == "entreprise":
+        alertes = reponse.get("alertes") or []
         return [motif for motif, correct in (
             ("SIREN inattendu", donnees.get("siren") == "219300704"),
             ("état administratif inattendu", donnees.get("etat") == "actif"),
+            # La commune est une personne morale entièrement diffusée : les deux indicateurs
+            # sont présents et faux, et aucune mise en garde de cadrage ne les contredit.
+            ("indicateur personne_physique inattendu", reponse.get("personne_physique") is False),
+            ("indicateur diffusion_partielle inattendu",
+             donnees.get("diffusion_partielle") is False),
+            ("réserve contraire aux indicateurs", not any(a in IMPOSEES for a in alertes)),
+            ("millésime inattendu", reponse.get("millesime", "") is None),
+            ("réserve sur le millésime absente",
+             any(str(a).startswith(RESERVE_SIRENE) for a in alertes)),
         ) if not correct]
     observations = donnees.get("observations") or []
     return [motif for motif, correct in (
@@ -76,6 +104,8 @@ def verifier(outil: str, texte: str) -> list[str]:
     if not isinstance(donnees, dict):
         return ["aucune donnée"]
     motifs = [] if hote in HOTES_ATTENDUS[outil] else [f"source inattendue : {hote}"]
+    if not _date_correcte(reponse.get("interroge_le")):
+        motifs.append("date d'interrogation absente ou hors limites")
     return motifs + _metier(outil, reponse, donnees)
 
 
