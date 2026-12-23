@@ -3,7 +3,8 @@
 ## Non publié
 
 - Sonde : contrôle de la date d'interrogation pour les trois outils, des indicateurs et des
-  réserves pour `entreprise`. Aucun changement du serveur.
+  réserves pour `entreprise`. Une réserve incomplète, une réponse `entreprise` raccourcie ou
+  des alertes hors contrat sont refusées. Aucun changement du serveur.
 
 ## [0.1.0] - déployée sur Render le 22/12/2026
 

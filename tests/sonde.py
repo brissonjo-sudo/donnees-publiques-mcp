@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit
 
 from mcp import ClientSession
@@ -35,7 +36,12 @@ HOTES_ATTENDUS = {
 #: La date d'interrogation peut venir du cache : 24 h au plus, et une marge d'horloge.
 ANCIENNETE_MAX = timedelta(hours=25)
 AVANCE_MAX = timedelta(minutes=5)
-RESERVE_SIRENE = "Pas de millésime : données Sirene, fiche mise à jour par l'Insee le "
+RESERVE_SIRENE = re.compile(
+    r"Pas de millésime : données Sirene, fiche mise à jour par l'Insee le "
+    r"(?:(\d{4}-\d{2}-\d{2})|date inconnue)\."
+)
+#: Le serveur ajoute ce signe à tout texte raccourci, et l'alerte qui l'annonce le contient.
+COUPURE = "…"
 
 
 def _date_correcte(valeur) -> bool:
@@ -46,6 +52,19 @@ def _date_correcte(valeur) -> bool:
     if instant.tzinfo is None:
         return False
     return -AVANCE_MAX <= contrat.maintenant() - instant <= ANCIENNETE_MAX
+
+
+def _reserve_entiere(alerte: str) -> bool:
+    """La phrase complète, jusqu'au point final, avec une date réelle et non future."""
+    trouve = RESERVE_SIRENE.fullmatch(alerte)
+    if not trouve:
+        return False
+    if trouve[1] is None:
+        return True
+    try:
+        return date.fromisoformat(trouve[1]) <= contrat.maintenant().date()
+    except ValueError:
+        return False
 
 
 def _nombre(valeur) -> bool:
@@ -66,10 +85,10 @@ def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
             ("authentification non renseignée", "authentification" in premiere),
             ("source en retard", all(p.get("statut") != "ancienne"
                                      for p in donnees.get("populations") or [])),
-            ("alerte sur la population DGF absente", ALERTE_DGF in (reponse.get("alertes") or [])),
+            ("alerte sur la population DGF absente", ALERTE_DGF in reponse["alertes"]),
         ) if not correct]
     if outil == "entreprise":
-        alertes = reponse.get("alertes") or []
+        alertes = reponse["alertes"]
         return [motif for motif, correct in (
             ("SIREN inattendu", donnees.get("siren") == "219300704"),
             ("état administratif inattendu", donnees.get("etat") == "actif"),
@@ -80,8 +99,9 @@ def _metier(outil: str, reponse: dict, donnees: dict) -> list[str]:
              donnees.get("diffusion_partielle") is False),
             ("réserve contraire aux indicateurs", not any(a in IMPOSEES for a in alertes)),
             ("millésime inattendu", reponse.get("millesime", "") is None),
-            ("réserve sur le millésime absente",
-             any(str(a).startswith(RESERVE_SIRENE) for a in alertes)),
+            ("réserve sur le millésime absente ou incomplète",
+             any(_reserve_entiere(a) for a in alertes)),
+            ("réponse raccourcie", COUPURE not in json.dumps(reponse, ensure_ascii=False)),
         ) if not correct]
     observations = donnees.get("observations") or []
     return [motif for motif, correct in (
@@ -98,11 +118,13 @@ def verifier(outil: str, texte: str) -> list[str]:
     try:
         reponse = json.loads(texte)
         hote = urlsplit(reponse["source"]["url"]).hostname
-        donnees = reponse["donnees"]
+        donnees, alertes = reponse["donnees"], reponse["alertes"]
     except (ValueError, KeyError, TypeError):
         return ["réponse hors contrat"]
     if not isinstance(donnees, dict):
         return ["aucune donnée"]
+    if not isinstance(alertes, list) or not all(isinstance(a, str) for a in alertes):
+        return ["alertes hors contrat"]
     motifs = [] if hote in HOTES_ATTENDUS[outil] else [f"source inattendue : {hote}"]
     if not _date_correcte(reponse.get("interroge_le")):
         motifs.append("date d'interrogation absente ou hors limites")

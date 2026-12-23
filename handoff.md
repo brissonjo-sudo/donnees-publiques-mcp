@@ -6,7 +6,7 @@ clé, en lecture seule, puis intégration au plugin `collectivite-territoriale`.
 Cahier des charges : `docs/passation-2026-12-21.md`.
 
 ## 2. État actuel
-- Serveur : lots L0 à L5 fusionnés dans `main`. 71 tests, vérification `checks` active.
+- Serveur : lots L0 à L5 fusionnés dans `main`. 73 tests, vérification `checks` active.
 - Version déployée : `967960a`. `commune` et `statistique_locale` y ont été contrôlés en
   ligne le 22/12/2026.
 - **`entreprise` : non vérifié en conditions réelles sur cette version.** Le statut est levé
