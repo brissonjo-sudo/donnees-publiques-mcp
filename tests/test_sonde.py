@@ -6,7 +6,7 @@ from mcp_server import contrat
 from mcp_server.outils.commune import ALERTE_DGF, commune
 from mcp_server.outils.entreprise import ALERTE_DIFFUSION, ALERTE_PERSONNE, entreprise
 from tests.outillage import Base
-from tests.sonde import RESERVE_SIRENE, verifier
+from tests.sonde import verifier
 
 
 def il_y_a(**ecart):
@@ -25,7 +25,8 @@ COMMUNE = {"code": "93070", "siren": "219300704", "populations": [
     {"municipale": 53615, "statut": "en vigueur", "origine": "fichier_2023",
      "authentification": None}]}
 ENTREPRISE = {"siren": "219300704", "etat": "actif", "diffusion_partielle": False}
-RESERVE = RESERVE_SIRENE + "2026-12-04."
+DEBUT_RESERVE = "Pas de millésime : données Sirene, fiche mise à jour par l'Insee le "
+RESERVE = DEBUT_RESERVE + "2026-12-04."
 STATISTIQUE = {"territoire": "COM-93070", "observations": [{"valeur": 58020}]}
 
 
@@ -38,6 +39,7 @@ class Sonde(unittest.TestCase):
         for outil, texte in (("commune", reponse(COMMUNE, INSEE)),
                              ("entreprise", fiche()),
                              ("entreprise", fiche(interroge_le=il_y_a(hours=24))),
+                             ("entreprise", fiche(alertes=[DEBUT_RESERVE + "date inconnue."])),
                              ("statistique_locale", reponse(STATISTIQUE, INSEE))):
             with self.subTest(outil):
                 self.assertEqual(verifier(outil, texte), [])
@@ -57,9 +59,17 @@ class Sonde(unittest.TestCase):
     def test_reserves_de_l_entreprise(self):
         sans_indicateur = {c: v for c, v in ENTREPRISE.items() if c != "diffusion_partielle"}
         contraire = "réserve contraire aux indicateurs"
+        incomplete = "réserve sur le millésime absente ou incomplète"
+        demain = (contrat.maintenant() + timedelta(days=1)).date().isoformat()
         for texte, motif in (
-            (fiche(alertes=()), "réserve sur le millésime absente"),
-            (fiche(alertes=None), "réserve sur le millésime absente"),
+            (fiche(alertes=()), incomplete),
+            (fiche(alertes=(DEBUT_RESERVE,)), incomplete),
+            (fiche(alertes=(RESERVE[:-1],)), incomplete),
+            (fiche(alertes=(DEBUT_RESERVE + "2026-13-45.",)), incomplete),
+            (fiche(alertes=(DEBUT_RESERVE + demain + ".",)), incomplete),
+            (fiche(alertes=(RESERVE + " Suite.",)), incomplete),
+            (fiche(alertes=(RESERVE, contrat.RACCOURCI)), "réponse raccourcie"),
+            (fiche({**ENTREPRISE, "denomination": "COMMUNE DE SAINT-OU…"}), "réponse raccourcie"),
             (fiche(millesime="2025"), "millésime inattendu"),
             (fiche(personne_physique=True), "indicateur personne_physique inattendu"),
             (fiche(personne_physique=None), "indicateur personne_physique inattendu"),
@@ -71,6 +81,20 @@ class Sonde(unittest.TestCase):
         ):
             with self.subTest(motif=motif, texte=texte[:200]):
                 self.assertEqual(verifier("entreprise", texte), [motif])
+
+    def test_alertes_hors_contrat(self):
+        for alertes in (None, RESERVE, {"0": RESERVE}, [RESERVE, None], [[RESERVE]]):
+            for outil, texte in (("commune", reponse(COMMUNE, INSEE, alertes=alertes)),
+                                 ("entreprise", fiche(alertes=alertes)),
+                                 ("statistique_locale",
+                                  reponse(STATISTIQUE, INSEE, alertes=alertes))):
+                with self.subTest(outil=outil, alertes=alertes):
+                    self.assertEqual(verifier(outil, texte), ["alertes hors contrat"])
+
+    def test_sans_alertes(self):
+        texte = json.loads(fiche())
+        del texte["alertes"]
+        self.assertEqual(verifier("entreprise", json.dumps(texte)), ["réponse hors contrat"])
 
     def test_reponses_fausses_refusees(self):
         cas = (
