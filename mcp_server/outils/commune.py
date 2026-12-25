@@ -13,6 +13,8 @@ CODE = re.compile(r"^([0-9]{5}|2[AB][0-9]{3})$")
 DEPARTEMENT = re.compile(r"^([0-9]{2,3}|2[AB])$")
 CANDIDATS_MAX = 10
 POSTAUX_MAX = 5
+#: Retirés en premier si la fiche dépasse le plafond : la région se déduit du département.
+SECONDAIRES = ("codes_postaux", "codes_postaux_total", "region")
 
 # Phrase imposée par la passation, à ne pas reformuler.
 ALERTE_DGF = (
@@ -133,7 +135,6 @@ def calculer_populations(
                     statut, inconnu = "recalculée", True
                 entrees.append(_entree(statut, vigueur, municipale, None, "melodi_historique"))
                 prefixe = "" if inconnu else f" Millésime en vigueur : {vigueur}."
-                # La réserve d'abord : elle survit si l'alerte est raccourcie.
                 alertes.append("Population recalculée, non authentifiée, totale indisponible "
                                f"(Insee, géographie récente).{prefixe}")
             else:
@@ -211,6 +212,8 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
     entrees, millesime, alertes = calculer_populations(
         code, contrat.maintenant().date(), fiche.get("population")
     )
+    # Coupée, une réserve sur un chiffre pourrait le faire passer pour officiel.
+    imposees = (*alertes, ALERTE_DGF, ALERTE_TOTALE)
     postaux = fiche.get("codesPostaux") or []
     provenance = entrees[0]["origine"]
     origine = (_source_geo(geo.url_commune(code)) if provenance == "api_decoupage"
@@ -234,4 +237,4 @@ def commune(code: str | None = None, nom: str | None = None, departement: str | 
     alertes.append(ALERTE_DGF)
     alertes.append(ALERTE_TOTALE)
     return contrat.reponse(donnees, origine, millesime=millesime, alertes=alertes,
-                           imposees=(ALERTE_DGF, ALERTE_TOTALE))
+                           imposees=imposees, secondaires=SECONDAIRES)

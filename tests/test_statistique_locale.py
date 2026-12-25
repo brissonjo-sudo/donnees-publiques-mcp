@@ -1,5 +1,7 @@
 import unittest
 
+from mcp_server import contrat
+from mcp_server.outils.commune import ALERTE_DGF
 from mcp_server.outils.statistique_locale import statistique_locale
 from tests.outillage import Base, refus
 
@@ -44,6 +46,22 @@ class Statistique(Base):
         r = self.lire(statistique_locale(jeu="DS_POPULATIONS_REFERENCE", code_geo="93070"))
         self.assertTrue(any("1er janvier 2027" in a for a in r["alertes"]), r["alertes"])
         self.assertTrue(any("DGF" in a for a in r["alertes"]))
+
+    def test_reserves_de_population_entieres_sous_plafond(self):
+        """Même quand les données ne tiennent pas, aucune réserve n'est raccourcie."""
+        jeu = "DS_POPULATIONS_HISTORIQUES"
+        dimensions = {f"DIMENSION_{n}": "C" * 60 for n in range(14)}
+        self.routes.update({
+            f"range/{jeu}": {"range": []},
+            f"data/{jeu}": {"observations": [
+                {"dimensions": {"TIME_PERIOD": "2023", **dimensions},
+                 "measures": {"OBS_VALUE_NIVEAU": {"value": 1}}}]},
+        })
+        r = self.lire(statistique_locale(jeu=jeu, code_geo="93070"))
+        self.assertTrue({contrat.RACCOURCI, contrat.TROP_LONGUE} & set(r["alertes"]))
+        self.assertIn("Série recalculée en géographie récente : chiffres non authentifiés.",
+                      r["alertes"])
+        self.assertIn(ALERTE_DGF, r["alertes"])
 
     def test_plafond_avec_de_nombreuses_dimensions(self):
         dimensions = [f"DIMENSION_{n}" for n in range(8)]

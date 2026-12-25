@@ -13,6 +13,7 @@ compte, sans authentification. Aucune donnée d'utilisateur conservée.
 
 Chaque réponse porte la même structure (`donnees`, `source`, `millesime`,
 `interroge_le`, `alertes`, `personne_physique`) et tient en moins de 1 500 caractères.
+Une fiche `commune` trop longue perd d'abord ses codes postaux et sa région, et une alerte le dit.
 
 ## Limites à connaître
 
