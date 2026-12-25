@@ -65,3 +65,5 @@
 19. Une réserve sur un chiffre n'est jamais raccourcie. Pour lui faire de la place, `commune`
     retire d'abord les codes postaux et la région (motif : la région se déduit du département,
     et couper les textes tronquait aussi le statut et le décret des populations).
+20. L'ADR du lot L6 passe du numéro 0047 au 0048 : 0047 a été pris par la mesure de la 1.5.5
+    dans `collectivite-territoriale`. Les points 10, 14 et 15 désignent cette même ADR.

@@ -41,7 +41,7 @@ avait changé, la mention du décret serait raccourcie, pas l'alerte.
 2. Dès que le service répond, contrôler `entreprise` en ligne avec
    `python -m tests.sonde <adresse>/mcp`, selon le critère de la section 2. Ce contrôle est
    distinct du point précédent.
-3. Lot L6 : traiter les remarques de relecture, puis faire trancher l'ADR 0047 avant toute
+3. Lot L6 : traiter les remarques de relecture, puis faire trancher l'ADR 0048 avant toute
    intégration.
 4. Vers le 1er janvier 2027 : vérifier le décret du millésime 2025.
 5. Ne redéployer qu'un commit testé, et seulement si le code du serveur change.
