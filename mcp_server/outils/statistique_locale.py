@@ -164,6 +164,7 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
     millesime = max(periodes) if periodes and not incomplet else None
     variables = [c for c in cles if c not in fixes]
     alertes = _alertes_population(jeu, geo, millesime)
+    imposees = tuple(alertes)  # réserves sur les chiffres : jamais raccourcies
     if incomplet:
         alertes.append(f"Résultat tronqué par la source à {len(observations)} observations : "
                        "total et millésime inconnus, ajouter des filtres.")
@@ -174,7 +175,7 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
         alertes.append(f"Périmètres géographiques au 1er janvier {geographie[:4]}.")
     return contrat.ajuster(lignes, construire, _source(url), millesime=millesime,
                            alertes=alertes, total=len(observations), total_partiel=incomplet,
-                           imposees=(commune.ALERTE_DGF,),
+                           imposees=imposees,
                            conseil=f"Période récente et totaux d'abord. Filtrer sur : {', '.join(variables)}.")
 
 

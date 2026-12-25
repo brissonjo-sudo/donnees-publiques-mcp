@@ -1,8 +1,9 @@
+import json
 import unittest
 from unittest import mock
 
-from mcp_server import populations
-from mcp_server.outils.commune import ALERTE_DGF, commune
+from mcp_server import contrat, populations, transport
+from mcp_server.outils.commune import ALERTE_DGF, ALERTE_TOTALE, commune
 from tests.outillage import Base, fixture, refus
 
 
@@ -106,6 +107,41 @@ class Fenetre(Base):
         self.assertIsNone(r["millesime"])
         self.assertTrue(any("Périmètre modifié" in a for a in r["alertes"]))
 
+    def test_perimetre_modifie_entier_dans_une_fiche_longue(self):
+        self.test_perimetre_modifie()
+        fiche = fixture("geo_93070")
+        fiche["nom"] = "Saint-Remy-en-Bouzemont-Saint-Genest-et-Isson"
+        fiche["epci"]["nom"] = "CC Perthois-Bocage et Der et autres communes associées du territoire"
+        fiche["codesPostaux"] = ["93400", "93401", "93402", "93403", "93404", "93405"]
+        self.routes["communes/93070?"] = fiche
+        transport.CACHE.vider()
+        texte = commune(code="93070")
+        r = self.lire(texte)
+        self.assertLessEqual(len(texte), contrat.TAILLE_MAX)
+        self.assertTrue(any(contrat.RETIRES in a for a in r["alertes"]), "plafond non atteint")
+        self.assertIn("Périmètre modifié depuis le millésime 2023 : le chiffre authentifié ne "
+                      "couvre pas la commune actuelle.", r["alertes"])
+        self.assertIn("Le millésime 2025 n'entre en vigueur qu'au 1er janvier 2027.", r["alertes"])
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "périmètre modifié")
+
+    def test_champs_secondaires_retires_avant_de_couper(self):
+        """Un peu au-dessus du plafond : région et codes postaux partent, le reste est entier."""
+        self.test_perimetre_modifie()
+        fiche = fixture("geo_93070")
+        fiche["codesPostaux"] = [f"934{n:02d}" for n in range(6)]
+        self.routes["communes/93070?"] = fiche
+        transport.CACHE.vider()
+        with mock.patch.object(contrat, "TAILLE_MAX", 10_000):
+            entiere = commune(code="93070")
+        with mock.patch.object(contrat, "TAILLE_MAX", len(entiere) - 1):
+            r = json.loads(commune(code="93070"))
+        self.assertIn(f"{contrat.RETIRES} : codes_postaux, codes_postaux_total, region.",
+                      r["alertes"])
+        self.assertNotIn(contrat.RACCOURCI, r["alertes"])
+        self.assertNotIn("region", r["donnees"])
+        self.assertIn("valeurs non comparées",
+                      r["donnees"]["populations"][0]["authentification"])
+
     def test_commune_absente_du_fichier_authentifie(self):
         recalculee = fixture("melodi_ref_93070")
         recalculee["observations"] = [
@@ -186,6 +222,27 @@ class SourceEnRetard(Base):
         self.assertIn(ALERTE_DGF, r["alertes"])
         self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]][0], 58020)
         self.assertEqual(r["donnees"]["populations"][0]["statut"], "recalculée")
+        self.assertTrue(any(contrat.RETIRES in a for a in r["alertes"]), "plafond non atteint")
+        self.assertIn("Population recalculée, non authentifiée, totale indisponible "
+                      "(Insee, géographie récente). Millésime en vigueur : 2025.", r["alertes"])
+        self.assertIn("Source en retard : dernier millésime reçu 2023. Réessayer demain.",
+                      r["alertes"])
+
+    def test_refus_final_garde_les_reserves(self):
+        """Données irréductibles : elles sont retirées, jamais les réserves."""
+        self.routes_avec([{"dimensions": {"TIME_PERIOD": "2025", "POPREF_MEASURE": "PMUN"},
+                           "measures": {"OBS_VALUE_NIVEAU": {"value": 58020.0}}}])
+        fiche = fixture("geo_93070")
+        fiche["epci"] = {f"cle_{n}": "x" * 30 for n in range(60)}
+        self.routes["communes/93070?"] = fiche
+        texte = commune(code="93070")
+        r = self.lire(texte)
+        self.assertLessEqual(len(texte), contrat.TAILLE_MAX)
+        self.assertIsNone(r["donnees"])
+        for attendue in (ALERTE_DGF, ALERTE_TOTALE, contrat.TROP_LONGUE):
+            self.assertIn(attendue, r["alertes"])
+        self.assertTrue(any("non authentifiée, totale indisponible" in a and "…" not in a
+                            for a in r["alertes"]), r["alertes"])
 
     def test_sans_valeur_en_vigueur_pas_de_millesime(self):
         self.routes_avec([])

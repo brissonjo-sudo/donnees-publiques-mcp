@@ -2,6 +2,10 @@
 
 ## Non publié
 
+- Réserves sur les populations (non authentifiée, périmètre modifié, source en retard, entrée
+  en vigueur, décret non vérifié) : toujours rendues en entier par `commune` et
+  `statistique_locale`. Une fiche `commune` trop longue perd d'abord ses codes postaux et sa
+  région, avec une alerte qui le dit. **Change le serveur : redéploiement nécessaire.**
 - Sonde : contrôle de la date d'interrogation pour les trois outils, des indicateurs et des
   réserves pour `entreprise`. Une réserve incomplète, une réponse `entreprise` raccourcie ou
   des alertes hors contrat sont refusées. Aucun changement du serveur.

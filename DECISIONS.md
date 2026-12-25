@@ -59,3 +59,9 @@
 18. Diffusion partielle : indicateur distinct `diffusion_partielle`, et alerte imposée qui
     demande le cadrage `dpo-ct`. `personne_physique` reste réservé à la catégorie 1000, ou à
     une catégorie masquée.
+
+## 26/12/2026, réponses longues
+
+19. Une réserve sur un chiffre n'est jamais raccourcie. Pour lui faire de la place, `commune`
+    retire d'abord les codes postaux et la région (motif : la région se déduit du département,
+    et couper les textes tronquait aussi le statut et le décret des populations).

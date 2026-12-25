@@ -17,6 +17,7 @@ COUPES = ((None, None), (90, None), (60, None), (60, 120), (60, 90), (40, 90), (
 #: Longueurs d'alerte essayées une fois les données retirées.
 COUPES_ALERTES = (None, 90, 60, 40, 25)
 RACCOURCI = "Textes raccourcis (…) pour tenir dans la limite."
+RETIRES = "Champs retirés (limite)"
 TROP_LONGUE = "Réponse trop longue, données retirées : préciser la demande."
 FUSEAU = ZoneInfo("Europe/Paris")
 LICENCE_OUVERTE = "Licence Ouverte 2.0"
@@ -68,9 +69,12 @@ def reponse(
     alertes: list[str] | None = None,
     personne_physique: bool = False,
     imposees: tuple[str, ...] = (),
+    secondaires: tuple[str, ...] = (),
 ) -> str:
     """JSON compact, jamais plus long que `TAILLE_MAX`.
 
+    `secondaires` : champs des données retirés d'abord, en le disant, pour garder entiers
+    les chiffres et leurs réserves.
     Si nécessaire, les chaînes des données sont raccourcies, puis les alertes, et une
     alerte le dit ; en dernier recours les données sont retirées, les alertes raccourcies
     mais conservées. Les alertes `imposees` ne sont jamais raccourcies.
@@ -85,6 +89,11 @@ def reponse(
         "alertes": notes,
         "personne_physique": personne_physique,
     }
+    retires = [cle for cle in secondaires if cle in donnees]
+    if retires and len(_serialiser(enveloppe)) > TAILLE_MAX:
+        donnees = {cle: v for cle, v in donnees.items() if cle not in retires}
+        notes.append(f"{RETIRES} : {', '.join(retires)}.")
+
     for pour_donnees, pour_alertes in COUPES:
         enveloppe["donnees"] = _couper(donnees, pour_donnees)
         enveloppe["alertes"] = _couper_alertes(notes, pour_alertes, imposees)
