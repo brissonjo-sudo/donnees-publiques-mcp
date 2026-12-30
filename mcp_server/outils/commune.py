@@ -38,7 +38,8 @@ def _date_fr(jour: date) -> str:
 def _source(code: str, origines: list[str]) -> dict[str, str]:
     """Le service cite toutes les origines ; l'adresse suit la première population."""
     origine = origines[0]
-    noms = ["Copie datagouv" if o.startswith("fichier_") else "API Melodi" for o in origines]
+    noms = [populations.MILLESIMES[o.removeprefix("fichier_")]["copie"]
+            if o.startswith("fichier_") else "API Melodi" for o in origines]
     service = " ; ".join([*dict.fromkeys(noms), "API Découpage administratif"])
     if origine.startswith("fichier_"):
         url = populations.MILLESIMES[origine.removeprefix("fichier_")]["url_fichier"]

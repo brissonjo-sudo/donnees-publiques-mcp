@@ -72,12 +72,13 @@ Pour le recréer :
 À la publication des populations de référence par l'Insee : ajouter le millésime dans
 `mcp_server/populations.py` (entrée en vigueur, géographie) et, si possible, le fichier
 `mcp_server/data/populations_<millésime>.csv` (script `outils_donnees/populations.py`),
-avec sa clé `url_fichier`, l'adresse de la source. Le fichier du millésime en vigueur doit
+avec ses clés `url_fichier` (adresse de la source) et `copie` (son nom court). Le fichier du millésime en vigueur doit
 être embarqué avant la publication du suivant : ensuite, seule une population municipale
 recalculée reste disponible. Si un millésime publié manque à la table, le serveur signale
 que sa date d'entrée en vigueur est inconnue. Il ne détecte pas l'oubli tant que la source
 n'a rien publié de plus récent. `authentification` reste `None` tant que le
-décret n'a pas été vérifié sur Légifrance.
+décret n'est pas identifié au Journal officiel. Elle précise « valeurs non comparées » tant que
+les chiffres n'ont pas été confrontés au texte.
 
 Versions, reproductibilité et mémoire : [`docs/reproductibilite.md`](docs/reproductibilite.md).
 

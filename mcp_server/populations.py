@@ -3,7 +3,7 @@
 À compléter chaque année, en décembre, à la publication de l'Insee : une ligne par
 millésime, et le fichier `data/populations_<millésime>.csv` s'il est disponible (seul
 moyen d'obtenir la population totale d'un millésime remplacé dans Melodi). Un `fichier`
-exige `url_fichier`, l'adresse de sa source, citée dans les réponses.
+exige `url_fichier`, l'adresse de sa source, et `copie`, son nom court, cités dans les réponses.
 
 `vigueur` est la date annoncée d'entrée en vigueur, `authentification` le décret identifié :
 une date passée ne vaut pas authentification.
@@ -33,6 +33,7 @@ MILLESIMES: dict[str, dict] = {
         "geographie": "2025-01-01",
         "authentification": "décret n° 2025-1362 du 26 décembre 2025, valeurs non comparées",
         "fichier": "populations_2023.csv",
+        "copie": "Copie datagouv",
         "url_fichier": ("https://github.com/datagouv/decoupage-administratif/blob/f50febe/"
                         "sources/donnees_communes.csv"),
     },
@@ -41,7 +42,9 @@ MILLESIMES: dict[str, dict] = {
         "vigueur": date(2027, 1, 1),
         "geographie": "2026-01-01",
         "authentification": "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées",
-        "fichier": None,
+        "fichier": "populations_2025.csv",
+        "copie": "Fichier Insee",
+        "url_fichier": "https://www.insee.fr/fr/statistiques/fichier/9178186/ensemble.zip",
     },
 }
 
