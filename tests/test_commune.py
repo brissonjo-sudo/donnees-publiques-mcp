@@ -41,8 +41,10 @@ class Commune(Base):
         vigueur, avenir = r["donnees"]["populations"]
         self.assertEqual((vigueur["origine"], vigueur["authentification"]),
                          ("fichier_2023", "décret n° 2025-1362 du 26 décembre 2025, valeurs non comparées"))
-        self.assertEqual((avenir["origine"], avenir["authentification"]),
-                         ("melodi_reference", None))
+        self.assertEqual(
+            (avenir["origine"], avenir["authentification"]),
+            ("melodi_reference", "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées"),
+        )
         self.assertIn("donnees_communes.csv", r["source"]["url"])
         self.assertIn("Copie datagouv ; API Melodi", r["source"]["service"])
 
@@ -176,9 +178,18 @@ class Apres2027(Commune.__bases__[0]):
         r = self.lire(commune(code="93070"))
         self.assertEqual(r["millesime"], "2025")
         self.assertEqual([p["municipale"] for p in r["donnees"]["populations"]], [58020])
+        self.assertEqual(r["donnees"]["populations"][0]["authentification"],
+                         "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées")
+        self.assertFalse(any("non vérifié" in a for a in r["alertes"]), r["alertes"])
+        self.assertIn("melodi/data", r["source"]["url"])
+
+    def test_millesime_en_vigueur_sans_decret_identifie(self):
+        self.routes = {"communes/93070?": "geo_93070", "GEO=COM-93070": "melodi_ref_93070"}
+        sans_decret = {**populations.MILLESIMES["2025"], "authentification": None}
+        with mock.patch.dict(populations.MILLESIMES, {"2025": sans_decret}):
+            r = self.lire(commune(code="93070"))
         self.assertIsNone(r["donnees"]["populations"][0]["authentification"])
         self.assertTrue(any("non vérifié" in a for a in r["alertes"]), r["alertes"])
-        self.assertIn("melodi/data", r["source"]["url"])
 
 
 class SourceEnRetard(Base):

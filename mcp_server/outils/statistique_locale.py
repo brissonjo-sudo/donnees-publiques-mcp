@@ -153,7 +153,9 @@ def _interroger(jeu: str, code_geo: str, filtres: dict[str, str]) -> str:
             f"unité statistique : {fiche.get('unite') or 'non précisée par la source'}")
         preuve = {}
         if jeu.startswith("DS_POPULATIONS_"):
-            officiel = jeu == melodi.JEU_REFERENCE and not incomplet
+            # Un décret ne couvre qu'un millésime : rien si l'extrait en mêle plusieurs.
+            officiel = (jeu == melodi.JEU_REFERENCE and not incomplet
+                        and len(periodes) == len(observations) and len(set(periodes)) == 1)
             preuve["authentification"] = (populations.authentification(millesime)
                                           if officiel else None)
         return {"jeu": jeu, "territoire": geo, "unite": unite, **preuve, "commun": fixes,

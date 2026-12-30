@@ -43,5 +43,10 @@ avait changé, la mention du décret serait raccourcie, pas l'alerte.
    distinct du point précédent.
 3. Lot L6 : traiter les remarques de relecture, puis faire trancher l'ADR 0048 avant toute
    intégration.
-4. Vers le 1er janvier 2027 : vérifier le décret du millésime 2025.
-5. Ne redéployer qu'un commit testé, et seulement si le code du serveur change.
+4. Millésime 2025 : décret n° 2026-1319 du 28 décembre 2026 inscrit le 30/12/2026, texte
+   intégral non lu. Reste à embarquer `populations_2025.csv` (source Insee) : sans lui,
+   si Melodi annonce encore 2023 après le 1er janvier 2027, seule la série recalculée (non
+   authentifiée, sans total) est disponible.
+5. Lot distinct : si Melodi est absent ou tronqué, `calculer_populations` sort avant de lire
+   le fichier embarqué. Faire servir le fichier dans ce cas.
+6. Ne redéployer qu'un commit testé, et seulement si le code du serveur change.
