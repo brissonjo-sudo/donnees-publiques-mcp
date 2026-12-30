@@ -1,7 +1,10 @@
 """Reconstruit `mcp_server/data/populations_<millésime>.csv` depuis la source épinglée.
 
-Source : `datagouv/decoupage-administratif`, `sources/donnees_communes.csv`, au commit
-indiqué dans `mcp_server/data/PROVENANCE.md`.
+Sources, avec empreintes dans `mcp_server/data/PROVENANCE.md` :
+- 2023 : `datagouv/decoupage-administratif`, `sources/donnees_communes.csv`, au commit indiqué
+  (Licence Ouverte) ;
+- 2025 : Insee, archive « Populations de référence 2025 » (`ensemble.zip`), fichier
+  `donnees_communes.csv` à extraire avant la conversion (données publiques, Insee à citer).
 
 Usage : python -I outils_donnees/populations.py <donnees_communes.csv> <sortie.csv>
 """
