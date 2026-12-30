@@ -43,5 +43,7 @@ avait changé, la mention du décret serait raccourcie, pas l'alerte.
    distinct du point précédent.
 3. Lot L6 : traiter les remarques de relecture, puis faire trancher l'ADR 0048 avant toute
    intégration.
-4. Vers le 1er janvier 2027 : vérifier le décret du millésime 2025.
+4. Millésime 2025 : décret n° 2026-1319 du 28 décembre 2026 inscrit le 30/12/2026, texte
+   intégral non lu. Reste à embarquer `populations_2025.csv` (source Insee) avant la
+   publication du millésime suivant par l'Insee.
 5. Ne redéployer qu'un commit testé, et seulement si le code du serveur change.

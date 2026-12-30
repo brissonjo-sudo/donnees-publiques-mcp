@@ -11,6 +11,11 @@ une date passée ne vaut pas authentification.
 Décret n° 2025-1362 du 26 décembre 2025 : identifié et en vigueur sur Légifrance
 (LEGITEXT000053179793, contrôle du 21/12/2026). Son texte intégral n'a pas pu être lu par
 l'outil et les valeurs n'ont pas été comparées au texte.
+
+Décret n° 2026-1319 du 28 décembre 2026 (JORFTEXT000055378039, Journal officiel du
+30 décembre 2026) : numéro et objet relevés le 30/12/2026 dans l'index du Journal officiel
+et dans la presse juridique. La fiche Légifrance n'a pas pu être lue, le connecteur ne
+l'indexait pas encore, et les valeurs n'ont pas été comparées au texte.
 """
 
 from __future__ import annotations
@@ -35,7 +40,7 @@ MILLESIMES: dict[str, dict] = {
         # Page Insee du catalogue Melodi : « entrent en vigueur au 1er janvier 2027 ».
         "vigueur": date(2027, 1, 1),
         "geographie": "2026-01-01",
-        "authentification": None,  # décret non encore vérifié au 21/12/2026
+        "authentification": "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées",
         "fichier": None,
     },
 }
