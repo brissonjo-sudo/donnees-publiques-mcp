@@ -4,7 +4,8 @@
 
 - Millésime 2025 : décret n° 2026-1319 du 28 décembre 2026 inscrit, valeurs non comparées au
   texte. À partir du 1er janvier 2027, `commune` et `statistique_locale` n'annoncent plus un
-  décret non vérifié. Aucun fichier de secours 2025 n'est encore embarqué. **Change le
+  décret non vérifié. Aucun fichier de secours 2025 n'est encore embarqué.
+- `statistique_locale` : aucun décret annoncé quand l'extrait mêle plusieurs millésimes. **Change le
   serveur : redéploiement nécessaire.**
 - Réserves sur les populations (non authentifiée, périmètre modifié, source en retard, entrée
   en vigueur, décret non vérifié) : toujours rendues en entier par `commune` et

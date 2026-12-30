@@ -1,11 +1,14 @@
 import unittest
+from datetime import datetime
+from unittest import mock
 
-from mcp_server import contrat
+from mcp_server import contrat, populations, transport
 from mcp_server.outils.commune import ALERTE_DGF
 from mcp_server.outils.statistique_locale import statistique_locale
 from tests.outillage import Base, refus
 
 JEU = "DS_RP_POPULATION_PRINC"
+DECRET_2025 = "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées"
 
 
 class Statistique(Base):
@@ -46,6 +49,47 @@ class Statistique(Base):
         r = self.lire(statistique_locale(jeu="DS_POPULATIONS_REFERENCE", code_geo="93070"))
         self.assertTrue(any("1er janvier 2027" in a for a in r["alertes"]), r["alertes"])
         self.assertTrue(any("DGF" in a for a in r["alertes"]))
+
+    def _population(self, instant_utc: str, jeu="DS_POPULATIONS_REFERENCE", donnees="melodi_ref_93070"):
+        """Lit un jeu de population à un instant donné en temps universel."""
+        transport.CACHE.vider()
+        contrat.oublier_interrogations()
+        self.routes.update({f"range/{jeu}": {"range": []}, f"data/{jeu}": donnees})
+        instant = datetime.fromisoformat(instant_utc).astimezone(contrat.FUSEAU)
+        with mock.patch.object(contrat, "maintenant", lambda: instant):
+            return self.lire(statistique_locale(jeu=jeu, code_geo="93070"))
+
+    def test_decret_2025_avant_et_apres_minuit_a_paris(self):
+        avant = self._population("2026-12-31T22:59:00+00:00")
+        apres = self._population("2026-12-31T23:00:00+00:00")
+        for r in (avant, apres):
+            self.assertEqual(r["donnees"]["authentification"], DECRET_2025)
+            self.assertFalse(any("non vérifié" in a for a in r["alertes"]), r["alertes"])
+        self.assertTrue(any("1er janvier 2027" in a for a in avant["alertes"]), avant["alertes"])
+        self.assertFalse(any("n'entre en vigueur" in a for a in apres["alertes"]), apres["alertes"])
+
+    def test_sans_decret_l_alerte_reste(self):
+        sans_decret = {**populations.MILLESIMES["2025"], "authentification": None}
+        with mock.patch.dict(populations.MILLESIMES, {"2025": sans_decret}):
+            r = self._population("2027-01-02T11:00:00+00:00")
+        self.assertIsNone(r["donnees"]["authentification"])
+        self.assertTrue(any("non vérifié" in a for a in r["alertes"]), r["alertes"])
+
+    def test_pas_de_decret_hors_millesime_unique_de_reference(self):
+        def observations(*periodes):
+            return {"observations": [
+                {"dimensions": {"TIME_PERIOD": p, "POPREF_MEASURE": "PMUN"},
+                 "measures": {"OBS_VALUE_NIVEAU": {"value": 1}}} for p in periodes]}
+
+        cas = (
+            ("DS_POPULATIONS_HISTORIQUES", observations("2025")),
+            ("DS_POPULATIONS_REFERENCE", observations("2025", "2023")),
+            ("DS_POPULATIONS_REFERENCE", {**observations("2025"), "paging": {"isLast": False}}),
+        )
+        for jeu, donnees in cas:
+            with self.subTest(jeu=jeu, donnees=donnees):
+                r = self._population("2027-01-02T11:00:00+00:00", jeu, donnees)
+                self.assertIsNone(r["donnees"]["authentification"])
 
     def test_reserves_de_population_entieres_sous_plafond(self):
         """Même quand les données ne tiennent pas, aucune réserve n'est raccourcie."""
