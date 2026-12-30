@@ -279,13 +279,23 @@ class SourceEnRetardAvecFichier(Base):
     def setUp(self):
         super().setUp()
         ancien = fixture("melodi_ref_93070")
+        # Chiffres 2023 volontairement distincts de ceux de 2025 (58020 et 58149).
         for observation in ancien["observations"]:
             observation["dimensions"]["TIME_PERIOD"] = "2023"
+            mesure = observation["dimensions"]["POPREF_MEASURE"]
+            observation["measures"]["OBS_VALUE_NIVEAU"]["value"] = {
+                "PMUN": 53615.0, "PCAP": 132.0, "PTOT": 53747.0}[mesure]
         self.routes = {
             "communes/93070?": "geo_93070",
             "DS_POPULATIONS_REFERENCE": ancien,
-            "DS_POPULATIONS_HISTORIQUES": {"observations": []},
+            "DS_POPULATIONS_HISTORIQUES": self.historique(58020),
         }
+
+    @staticmethod
+    def historique(valeur: int) -> dict:
+        return {"observations": [
+            {"dimensions": {"TIME_PERIOD": "2025", "POPREF_MEASURE": "PMUN"},
+             "measures": {"OBS_VALUE_NIVEAU": {"value": float(valeur)}}}]}
 
     def test_valeur_authentifiee_tiree_du_fichier_insee(self):
         r = self.lire(commune(code="93070"))
@@ -301,6 +311,31 @@ class SourceEnRetardAvecFichier(Base):
         self.assertIn("Fichier Insee", r["source"]["service"])
         self.assertTrue(r["source"]["url"].endswith("/9178186/ensemble.zip"))
         self.assertTrue(any("Source en retard" in a for a in r["alertes"]), r["alertes"])
+        self.assertFalse(any("Périmètre" in a for a in r["alertes"]), r["alertes"])
+        ancienne = r["donnees"]["populations"][1]
+        self.assertEqual(
+            (ancienne["statut"], ancienne["millesime"], ancienne["municipale"],
+             ancienne["totale"], ancienne["origine"]),
+            ("ancienne", "2023", 53615, 53747, "melodi_reference"),
+        )
+
+    def test_controle_de_perimetre_indisponible(self):
+        self.routes["DS_POPULATIONS_HISTORIQUES"] = refus(503)
+        r = self.lire(commune(code="93070"))
+        entree = r["donnees"]["populations"][0]
+        self.assertEqual(
+            (entree["millesime"], entree["totale"], entree["origine"], entree["authentification"]),
+            ("2025", 58149, "fichier_2025",
+             "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées"),
+        )
+        self.assertIn("Périmètre non vérifié : source indisponible.", r["alertes"])
+
+    def test_perimetre_modifie_depuis_le_fichier(self):
+        self.routes["DS_POPULATIONS_HISTORIQUES"] = self.historique(60000)
+        r = self.lire(commune(code="93070"))
+        self.assertEqual(r["donnees"]["populations"][0]["statut"], "périmètre modifié")
+        self.assertIsNone(r["millesime"])
+        self.assertTrue(any("Périmètre modifié" in a for a in r["alertes"]), r["alertes"])
 
     def test_villes_a_arrondissements_additionnees(self):
         for commune_, codes in populations.ARRONDISSEMENTS.items():

@@ -6,7 +6,7 @@ import re
 from datetime import date
 from typing import Any
 
-from mcp_server import contrat, populations
+from mcp_server import contrat, populations, transport
 from mcp_server.sources import geo, melodi
 
 CODE = re.compile(r"^([0-9]{5}|2[AB][0-9]{3})$")
@@ -118,7 +118,11 @@ def calculer_populations(
         if valeurs:
             # La série Insee est recalculée en géographie récente : un écart avec le
             # chiffre authentifié signale un changement de périmètre.
-            recalculee = melodi.population_historique(_geo_melodi(code), vigueur)
+            try:
+                recalculee = melodi.population_historique(_geo_melodi(code), vigueur)
+            except transport.ErreurSource:
+                recalculee = None  # le chiffre authentifié reste lisible sans la série
+                alertes.append("Périmètre non vérifié : source indisponible.")
             if recalculee is not None and recalculee != valeurs[0]:
                 statut = "périmètre modifié"
                 inconnu = True
