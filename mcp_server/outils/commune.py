@@ -122,8 +122,9 @@ def calculer_populations(
                 recalculee = melodi.population_historique(_geo_melodi(code), vigueur)
             except transport.ErreurSource:
                 recalculee = None  # le chiffre authentifié reste lisible sans la série
-                alertes.append("Périmètre non vérifié : source indisponible.")
-            if recalculee is not None and recalculee != valeurs[0]:
+            if recalculee is None:
+                alertes.append("Périmètre actuel non vérifié.")
+            elif recalculee != valeurs[0]:
                 statut = "périmètre modifié"
                 inconnu = True
                 alertes.append(f"Périmètre modifié depuis le millésime {vigueur} : le chiffre "

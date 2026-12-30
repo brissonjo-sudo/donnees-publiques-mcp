@@ -320,15 +320,20 @@ class SourceEnRetardAvecFichier(Base):
         )
 
     def test_controle_de_perimetre_indisponible(self):
-        self.routes["DS_POPULATIONS_HISTORIQUES"] = refus(503)
-        r = self.lire(commune(code="93070"))
-        entree = r["donnees"]["populations"][0]
-        self.assertEqual(
-            (entree["millesime"], entree["totale"], entree["origine"], entree["authentification"]),
-            ("2025", 58149, "fichier_2025",
-             "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées"),
-        )
-        self.assertIn("Périmètre non vérifié : source indisponible.", r["alertes"])
+        for cas, historique in (("panne", refus(503)), ("série vide", {"observations": []})):
+            with self.subTest(cas):
+                transport.CACHE.vider()
+                transport.LIMITEUR.reinitialiser()
+                self.routes["DS_POPULATIONS_HISTORIQUES"] = historique
+                r = self.lire(commune(code="93070"))
+                entree = r["donnees"]["populations"][0]
+                self.assertEqual(
+                    (entree["statut"], entree["millesime"], entree["totale"], entree["origine"],
+                     entree["authentification"]),
+                    ("en vigueur", "2025", 58149, "fichier_2025",
+                     "décret n° 2026-1319 du 28 décembre 2026, valeurs non comparées"),
+                )
+                self.assertIn("Périmètre actuel non vérifié.", r["alertes"])
 
     def test_perimetre_modifie_depuis_le_fichier(self):
         self.routes["DS_POPULATIONS_HISTORIQUES"] = self.historique(60000)

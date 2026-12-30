@@ -9,7 +9,7 @@
 - Fichier de secours `populations_2025.csv` (Insee, 34 900 lignes) : si Melodi annonce encore
   2023 après le 1er janvier 2027, `commune` rend les populations municipale et totale 2025.
 - `commune` : une panne de la série historique ne fait plus échouer la réponse tirée du
-  fichier ; le périmètre est alors signalé comme non vérifié.
+  fichier. En cas de panne ou de série sans valeur, le périmètre actuel est dit non vérifié.
 - `statistique_locale` : aucun décret annoncé quand l'extrait mêle plusieurs millésimes.
 - Réserves sur les populations (non authentifiée, périmètre modifié, source en retard, entrée
   en vigueur, décret non vérifié) : toujours rendues en entier par `commune` et
